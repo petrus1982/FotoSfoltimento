@@ -1,0 +1,58 @@
+# FotoSfoltimento 2.0.0
+
+![FotoSfoltimento logo](assets/logo.png)
+
+**Pietro Morena • 2026 • MIT • Italiano / English**
+
+Private photo duplicate finder for Windows 11 / Ricerca privata dei duplicati fotografici per Windows 11.
+
+## Italiano
+
+FotoSfoltimento individua copie esatte (SHA-256), potenziali somiglianze, versioni ridimensionate e ritagli centrali. Si possono confrontare le foto affiancate, selezionare tutti i risultati su tutte le pagine e spostare i candidati in quarantena reversibile, anche in massa. Le immagini non sono caricate online. L'app non cancella definitivamente le foto.
+
+### Avvio
+
+- **Utenti finali:** dopo che è stata compilata e verificata una release Windows x64, estrarre il relativo ZIP e avviare `FotoSfoltimento.exe`. Python non è necessario per l'eseguibile. Il pacchetto sorgente non contiene ancora una build Windows collaudata.
+- **Avvio dai sorgenti:** installare Python 3.10+ con Tcl/Tk; estrarre il progetto ed eseguire `Avvia_FotoSfoltimento.bat`. Internet è richiesto solo per scaricare le dipendenze.
+- **Compilazione:** con Python 3.12 x64 su Windows 11, eseguire `Compila_Windows_x64.bat`. Il programma crea e verifica un eseguibile autonomo nella cartella `release`. In alternativa usare GitHub Actions (vedere sotto).
+
+All'avvio scegliere **Italiano** o **English** in alto a destra. La scelta è memorizzata. Selezionare la cartella, avviare la scansione, filtrare e confrontare. Fare sempre una copia di sicurezza e provare su poche immagini. La selezione massiva di confronti visivi può includere foto differenti: riesaminare prima di confermare. In quarantena nessun file viene cancellato definitivamente.
+
+### Aggiornamento dalla versione 1.1
+
+Chiudere l'applicazione precedente. Sostituire i file del programma senza eliminare la cartella dei dati locali `%LOCALAPPDATA%\FotoSfoltimento` o le quarantene. Il database precedente rimane compatibile. Le preferenze di lingua e cartella sono locali.
+
+## English
+
+FotoSfoltimento finds exact copies (SHA-256), potential visual matches, resized images and centered crops. Review images side by side, select results across all pages, and move candidates into a reversible quarantine, individually or in bulk. No photos are uploaded. The app never permanently deletes your photos.
+
+### Getting started
+
+- **End users:** once a verified Windows x64 release is built, extract its ZIP and run `FotoSfoltimento.exe`. Python is not required for the standalone executable. This source package does not yet include a verified Windows build.
+- **Run from source:** install Python 3.10+ with Tcl/Tk, extract the project and run `Avvia_FotoSfoltimento.bat`. The first run downloads required libraries.
+- **Build:** using Python 3.12 x64 on Windows 11, double-click `Compila_Windows_x64.bat`. The build script creates and verifies the standalone distribution in `release`. Alternatively, use GitHub Actions.
+
+Choose **English** or **Italiano** at the top right. Language is saved locally. Choose a folder, start scanning, then filter and compare results. Back up your archive and test a small folder first. Visual similarities can be different photographs; carefully review before bulk moves. Quarantined files can be restored.
+
+### Upgrading from 1.1
+
+Close the old application and replace the program files. Do not remove the data folder `%LOCALAPPDATA%\FotoSfoltimento` or quarantine folders. The previous database remains compatible.
+
+## Documentation / Documentazione
+
+- [Manuale utente / User guide (PDF)](Manuale_User_Guide.pdf)
+- [Technical documentation / Documentazione tecnica](TECHNICAL.md)
+- [Publishing guide / Guida alla pubblicazione](PUBLICATION.md)
+- [Project site / Pagina di presentazione](docs/index.html)
+- [MIT License](LICENSE)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## Tests and limitations / Test e limiti
+
+`python -m unittest discover -v` checks the engine, localization, bulk selection, cache, comparison and quarantine. `python FotoSfoltimento.py --self-test result.json` performs a non-interactive scan, move, restore and English CSV test. CI runs both source tests and the frozen application self-test before packaging.
+
+The supplied source was tested in Linux without a display. The Windows GUI and frozen Windows build must still be verified on Windows 11. Visual matching is heuristic: not all crops or transformations can be detected; similar photos may be distinct. Very low-contrast images are excluded from visual comparison, but exact SHA-256 matching still works. HEIC/RAW support depends on installed decoders; animated/multipage images are compared using the first frame. OS/library diagnostics may retain their original language.
+
+## License / Licenza
+
+Copyright (c) 2026 Pietro Morena. Original code and project assets: MIT. Third-party dependencies retain their own licenses. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

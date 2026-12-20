@@ -1,0 +1,107 @@
+"""Italian/English localization. Copyright (c) 2026 Pietro Morena; MIT."""
+import re
+import locale
+
+LANG = "it"
+def system_language():
+    try: return "it" if (locale.getlocale()[0] or "").lower().startswith("it") else "en"
+    except Exception: return "en"
+
+def set_language(lang):
+    global LANG
+    LANG = lang if lang in ("it","en") else "en"
+
+EN = {
+    "FotoSfoltimento 2.0 • Archivio fotografico":"FotoSfoltimento 2.0 • Photo archive",
+    "Archivio fotografico  •  Analisi locale e quarantena reversibile":"Photo archive  •  Local scanning and reversible quarantine",
+    "Nessuna cartella selezionata":"No folder selected",
+    "Seleziona la cartella contenente le fotografie.":"Select the folder containing your photos.",
+    "Nessuna scansione":"No scan yet", "In attesa":"Ready",
+    "Tutti i confronti":"All comparisons", "Duplicati esatti":"Exact duplicates",
+    "Somiglianze visive":"Visual similarities", "Possibili ritagli":"Possible crops",
+    "Non leggibili / note":"Unreadable / notes", "Quarantena":"Quarantine",
+    "Prudente (3)":"Strict (3)", "Equilibrata (5)":"Balanced (5)", "Ampia (7)":"Broad (7)",
+    "Seleziona un confronto per esaminare le due foto.":"Select a comparison to review both photos.",
+    "0 selezionati":"0 selected", "Scegli cartella…":"Choose folder…",
+    "Avvia / riprendi scansione":"Start / resume scan", "Sensibilità visiva:":"Visual sensitivity:",
+    "Cerca ritagli centrali":"Find centered crops", "Rileggi tutti i file":"Re-read all files",
+    "Pausa":"Pause", "Interrompi":"Stop", "Riprendi":"Resume",
+    "Risultati":"Results", "Mostra anche coppie non più presenti":"Include missing/moved pairs",
+    "Esporta CSV…":"Export CSV…", "Tipo":"Type", "Foto consigliata / originale":"Suggested / original photo",
+    "Altra foto / destinazione":"Other photo / destination", "Dettagli":"Details", "‹ Precedente":"‹ Previous",
+    "Successiva ›":"Next ›", "Sposta tutti gli identici…":"Move all exact duplicates…",
+    "Seleziona tutti (tutte le pagine)":"Select all (all pages)", "Deseleziona tutti":"Deselect all",
+    "Sposta selezionati in quarantena…":"Quarantine selected…", "FOTO CONSIGLIATA":"SUGGESTED PHOTO",
+    "ALTRA FOTO":"OTHER PHOTO", "Nessuna anteprima":"No preview",
+    "Sposta foto sinistra…":"Move left photo…", "Sposta foto destra…":"Move right photo…",
+    "Ripristina dalla quarantena…":"Restore from quarantine…", "Apri quarantena":"Open quarantine",
+    "Seleziona l’archivio fotografico":"Select your photo archive", "Operazione in corso…":"Working…",
+    "Scansione ripresa.":"Scan resumed.", "Pausa richiesta: riprenderà dal punto raggiunto.":"Pause requested: the scan will resume from its current point.",
+    "Interruzione sicura in corso…":"Stopping safely…", "Operazione completata":"Operation completed",
+    "Accesso parziale":"Partial access", "Scansione interrotta":"Scan stopped",
+    "Risultati parziali. Avvia / riprendi per riutilizzare i file già analizzati.":"Partial results. Start / resume to reuse previously scanned files.",
+    "Operazione non completata":"Operation not completed", "Errore":"Error",
+    "  •  Risultati parziali":"  •  Partial results", "Identico (SHA-256)":"Identical (SHA-256)",
+    "Somiglianza visiva":"Visual similarity", "Possibile ritaglio":"Possible crop", "Non leggibile":"Unreadable",
+    "  •  Verifica sempre prima di spostare.":"  •  Always review before moving.",
+    "Anteprima non disponibile":"Preview unavailable", "File non presente":"File missing",
+    "\n\nAttenzione: immagini simili possono essere fotografie diverse.":"\n\nWarning: similar images may be different photographs.",
+    "Conferma spostamento":"Confirm move", "Scansione incompleta":"Incomplete scan",
+    "Completa la scansione prima dello spostamento massivo.":"Complete the scan before bulk moving.",
+    "Nessun file da spostare":"No files to move",
+    "Nessun candidato disponibile. Le voci di sola nota e le foto necessarie come riferimento sono escluse.":"No eligible candidates. Notes and photos required as references are excluded.",
+    "\n\nATTENZIONE: le somiglianze e i ritagli possono includere fotografie diverse. La selezione massiva non equivale a una verifica manuale.":"\n\nWARNING: similar images and crops may include different photographs. Bulk selection is not manual verification.",
+    "\n\nI file non leggibili possono avere un formato non supportato e potrebbero non essere danneggiati.":"\n\nUnreadable files may use an unsupported format and may not be damaged.",
+    "Conferma spostamento in quarantena":"Confirm quarantine move",
+    "Spostamento in quarantena":"Moving to quarantine", "Ripristino":"Restore",
+    "Seleziona Quarantena nei filtri, quindi seleziona un file.":"Choose Quarantine in the filters, then select a file.",
+    "Non è ancora presente una cartella di quarantena.":"No quarantine folder exists yet.",
+    "Esporta report":"Export report", "Report esportato":"Report exported", "Attendere":"Please wait",
+    "Attendi il completamento dello spostamento o ripristino.":"Wait for moving or restoring to finish.",
+    "Esci":"Exit", "Interrompere la scansione? I dati analizzati saranno conservati.":"Stop the scan? Scanned data will be saved.",
+    "Ricerca immagini":"Finding images", "Analisi file":"Scanning files", "Confronto visivo":"Visual comparison",
+    "Confronto completato":"Comparison complete", "SHA-256 identico":"Identical SHA-256",
+    "File modificato durante la scansione; riprovare":"File changed during scan; retry",
+    "Percorso fuori dalla cartella selezionata":"Path outside the selected folder",
+    "Collegamento non consentito":"Link not allowed", "File già in quarantena":"File already quarantined",
+    "File non analizzato correttamente":"File was not scanned successfully",
+    "Il file è cambiato: rifare la scansione":"File changed: scan again",
+    "Copia da conservare non valida":"Invalid reference copy",
+    "La foto da conservare è assente o modificata: rifare la scansione":"Reference photo missing or changed: scan again",
+    "La copia da conservare non è più identica":"Reference copy is no longer identical",
+    "Spostamento non ripristinabile":"Move cannot be restored",
+    "Il percorso originale è occupato: nessun file sovrascritto":"Original path is occupied: no file overwritten",
+    "File in quarantena assente o modificato":"Quarantined file missing or changed",
+    "Stato":"Status","Entrambe presenti":"Both present","Almeno una assente":"At least one missing",
+    "Nota":"Note","Cartella non accessibile":"Inaccessible folder",
+    "moved":"Moved","pending":"Pending","failed":"Failed","restored":"Restored",
+    "exact":"Exact duplicate","visual":"Visual similarity","crop":"Possible crop","error":"Unreadable",
+}
+# Templates cover generated text, including previously cached Italian descriptions.
+PATTERNS = [
+    (r"(\d+) fotogrammi: confrontato solo il primo",r"\1 frames: only the first was compared"),
+    (r"(\d+) copie identiche trovate",r"\1 exact copies found"),
+    (r"(\d+) da archivio · (\d+) non leggibili",r"\1 cached · \2 unreadable"),
+    (r"Analizzate (\d+) immagini; (\d+) già in archivio; (\d+) non leggibili\. (\d+) errori di accesso\.",r"Scanned \1 images; \2 cached; \3 unreadable. \4 access errors."),
+    (r"(\d+) cartelle non accessibili\. Consulta il report CSV\.",r"\1 inaccessible folders. See the CSV report."),
+    (r"([\d.,]+) file  •  ([\d.,]+) identici  •  ([\d.,]+) visivi  •  ([\d.,]+) ritagli  •  ([\d.,]+) non leggibili  •  ([\d.,]+) in quarantena",r"\1 files  •  \2 exact  •  \3 visual  •  \4 crops  •  \5 unreadable  •  \6 quarantined"),
+    (r"([\d]+–[\d]+) di (\d+)",r"\1 of \2"),
+    (r"([\d.,]+) selezionati",r"\1 selected"),
+    (r"Spostare in quarantena questo file\?\n\n(.*?)\n\nNessuna cancellazione definitiva\.",r"Move this file to quarantine?\n\n\1\n\nNo permanent deletion."),
+    (r"Risultati selezionati: (\d+)\nFile distinti da spostare: (\d+)\n\nDuplicati esatti: (\d+)\nSomiglianze visive: (\d+)\nPossibili ritagli: (\d+)\nFile non leggibili: (\d+)\n\nRisultati esclusi o già rappresentati da un altro confronto: (\d+)\.\nPer ogni coppia spostata resta una foto di riferimento\. Gli hash saranno ricontrollati\. Nessuna cancellazione definitiva\.",r"Selected results: \1\nDistinct files to move: \2\n\nExact duplicates: \3\nVisual similarities: \4\nPossible crops: \5\nUnreadable files: \6\n\nExcluded or already represented results: \7.\nA reference photo remains for each moved pair. Hashes will be rechecked. No permanent deletion."),
+    (r"(\d+) spostati",r"\1 moved"),
+    (r"(\d+) file spostati in quarantena\. (\d+) non spostati\.",r"\1 files moved to quarantine. \2 not moved."),
+    (r"\nDettagli: (.*)",r"\nDetails: \1"),
+    (r"Ripristinare (\d+) file selezionati nel percorso originale\?",r"Restore \1 selected files to their original paths?"),
+    (r"(\d+) ripristinati; (\d+) non ripristinati\.",r"\1 restored; \2 not restored."),
+    (r"dHash (\d+)/64; aHash (\d+)/64; colore ([\d.]+)",r"dHash \1/64; aHash \2/64; color \3"),
+    (r"Ritaglio centrale (\d+)%; dHash (\d+)/64; confronto da verificare",r"Centered crop \1%; dHash \2/64; review required"),
+]
+
+def tr(s):
+    if LANG != "en" or not isinstance(s,str): return s
+    if s in EN: return EN[s]
+    for pattern,replacement in PATTERNS:
+        if re.fullmatch(pattern,s,flags=re.DOTALL):
+            return re.sub(pattern,replacement,s,flags=re.DOTALL)
+    return s
