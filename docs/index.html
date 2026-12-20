@@ -1,29 +1,35 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FotoSfoltimento | Open-source duplicate photo finder</title>
-<meta name="description" content="FotoSfoltimento: ricerca fotografie duplicate, analisi locale e quarantena reversibile. Open-source duplicate photo finder for Windows 11.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FotoSfoltimento – Trova foto duplicate gratis per Windows</title>
+<meta name="description" content="FotoSfoltimento è un programma gratuito e open source per trovare foto duplicate e simili su Windows 11, con confronto e quarantena reversibile.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://petrus1982.github.io/FotoSfoltimento/">
+<link rel="alternate" hreflang="it" href="https://petrus1982.github.io/FotoSfoltimento/">
+<link rel="alternate" hreflang="en" href="https://petrus1982.github.io/FotoSfoltimento/en.html">
+<link rel="alternate" hreflang="x-default" href="https://petrus1982.github.io/FotoSfoltimento/">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FotoSfoltimento">
+<meta property="og:title" content="FotoSfoltimento – Trova foto duplicate gratis per Windows">
+<meta property="og:description" content="FotoSfoltimento è un programma gratuito e open source per trovare foto duplicate e simili su Windows 11, con confronto e quarantena reversibile.">
+<meta property="og:url" content="https://petrus1982.github.io/FotoSfoltimento/">
+<meta property="og:image" content="https://petrus1982.github.io/FotoSfoltimento/logo.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "FotoSfoltimento", "description": "FotoSfoltimento è un programma gratuito e open source per trovare foto duplicate e simili su Windows 11, con confronto e quarantena reversibile.", "url": "https://petrus1982.github.io/FotoSfoltimento/", "operatingSystem": "Windows 11 x64", "applicationCategory": "UtilitiesApplication", "softwareVersion": "2.0.0", "inLanguage": ["it", "en"], "author": {"@type": "Person", "name": "Pietro Morena"}, "license": "https://github.com/petrus1982/FotoSfoltimento/blob/main/LICENSE", "downloadUrl": "https://github.com/petrus1982/FotoSfoltimento/releases/download/v2.0.0/FotoSfoltimento_2.0.0_Windows_x64.zip", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
 <style>
 :root{color-scheme:light;--ink:#17324d;--teal:#176d75;--muted:#536574;--line:#d5e0e5;--bg:#f4f8f8}*{box-sizing:border-box}body{margin:0;color:var(--ink);font:16px/1.6 system-ui,Segoe UI,sans-serif;background:var(--bg)}header,main,footer{max-width:1060px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700}.brand img{width:44px;height:44px}button{background:white;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:white}.hero{display:grid;grid-template-columns:1.55fr 1fr;gap:36px;align-items:center;padding:56px 0 42px}.hero h1{font-size:clamp(36px,6vw,65px);margin:0;line-height:1.05;letter-spacing:-.05em}.hero p{font-size:19px;color:var(--muted);max-width:580px}.hero img{width:100%;max-width:270px;justify-self:center;filter:drop-shadow(0 14px 24px #17324d22)}.primary{display:inline-block;background:var(--teal);color:white;padding:13px 20px;text-decoration:none;border-radius:8px;font-weight:700}.secondary{display:inline-block;color:var(--teal);margin:0 12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:white;border:1px solid var(--line);padding:22px;border-radius:12px}h2{font-size:28px;line-height:1.25}h3{margin:0 0 8px}p{margin-top:0}.note{border-left:4px solid var(--teal);padding:14px 20px;background:white;margin:32px 0}footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:680px){.hero,.grid{grid-template-columns:1fr}.hero{padding:32px 0}.hero img{max-width:148px;grid-row:1}.secondary{display:block;margin:10px 0}header{flex-wrap:wrap;gap:10px}}
-</style>
+
+.nav-lang{display:flex;gap:8px;align-items:center}.nav-lang a{padding:6px 12px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:8px}.nav-lang a[aria-current=page]{background:var(--ink);color:white}.details{margin-top:42px}.details p{max-width:760px}.meta{font-size:14px;color:var(--muted);margin:14px 0}.links{display:flex;gap:18px;flex-wrap:wrap}a:focus-visible{outline:3px solid #e6b96d;outline-offset:3px}.primary:hover{background:#11555d}footer a{color:var(--teal)}.hero h1{font-size:clamp(34px,5vw,56px)}</style>
 </head>
 <body>
-<header><div class="brand"><img src="logo.svg" alt=""> FotoSfoltimento</div><div aria-label="Lingua / Language"><button id="it" aria-pressed="true" onclick="lang('it')">Italiano</button> <button id="en" aria-pressed="false" onclick="lang('en')">English</button></div></header>
-<main id="italian">
-<section class="hero"><div><h1>Metti ordine nel tuo archivio fotografico.</h1><p>Individua doppioni e fotografie simili. Confronta, seleziona e sposta le copie in quarantena senza cancellarle definitivamente.</p><a class="primary repo-link" href="../">Progetto e release</a><a class="secondary" href="Manuale_User_Guide.pdf">Manuale PDF</a></div><img src="logo.svg" alt="Logo FotoSfoltimento"></section>
-<h2>FotoSfoltimento 2.0</h2><section class="grid"><article class="card"><h3>Analisi locale</h3><p>SHA-256, impronte visive, ritagli centrali e ripresa della scansione.</p></article><article class="card"><h3>Revisione e quarantena</h3><p>Selezione su tutte le pagine, anteprime affiancate e ripristino.</p></article><article class="card"><h3>Open source MIT</h3><p>Italiano e inglese, codice sorgente e report CSV.</p></article></section>
-<div class="note"><strong>Disponibilità:</strong> Windows 11 x64. Il codice sorgente è pronto; utilizzare una release binaria solo dopo la compilazione e il collaudo Windows. Le somiglianze visive sono suggerimenti da verificare.</div>
+<header><div class="brand"><img src="logo.svg" alt=""> FotoSfoltimento</div><nav class="nav-lang" aria-label="Language"><a href="./" lang="it" aria-current="page">Italiano</a><a href="en.html" lang="en" >English</a></nav></header>
+<main>
+<section class="hero"><div><h1>Trova foto duplicate e libera spazio</h1><p>Riordina grandi archivi fotografici con FotoSfoltimento, il programma gratuito e open source di Pietro Morena. Cerca copie esatte e foto simili, confronta i risultati e spostali in una quarantena reversibile.</p><a class="primary" href="https://github.com/petrus1982/FotoSfoltimento/releases/download/v2.0.0/FotoSfoltimento_2.0.0_Windows_x64.zip">Scarica per Windows 11</a><p class="meta">v2.0.0 · Windows x64 · 19.5 MB · Gratis</p><div class="links"><a href="Manuale_User_Guide.pdf">Manuale PDF</a><a href="https://github.com/petrus1982/FotoSfoltimento/releases/tag/v2.0.0">Note di rilascio e checksum</a></div></div><img src="logo.svg" alt="Logo FotoSfoltimento" width="270" height="270"></section>
+<h2>Funzionalità</h2><section class="grid"><article class="card"><h3>Ricerca dei doppioni</h3><p>Hash SHA-256 per le copie esatte, impronte visive per le somiglianze e i ritagli centrali.</p></article><article class="card"><h3>Quarantena reversibile</h3><p>Anteprime affiancate, selezione massiva di tutte le pagine e ripristino dei file.</p></article><article class="card"><h3>Privacy e open source</h3><p>Analisi in locale, senza caricare foto online. Licenza MIT, italiano e inglese.</p></article></section>
+<section class="details"><h2>Come utilizzare FotoSfoltimento</h2><ol><li>Scarica ed estrai il pacchetto ZIP.</li><li>Avvia FotoSfoltimento.exe: non è necessario installare Python.</li><li>Seleziona la cartella da analizzare e confronta i risultati.</li><li>Sposta in quarantena solo le immagini confermate; puoi ripristinarle.</li></ol></section>
+<div class="note"><strong>Prima di iniziare:</strong> Prima di lavorare sul tuo archivio, fai un backup e prova il programma su poche immagini. Le somiglianze visive sono suggerimenti. La compilazione e i test automatici sono riusciti; il collaudo manuale su Windows 11 resta da completare. L’eseguibile non è ancora firmato digitalmente.</div>
 </main>
-<main id="english" hidden>
-<section class="hero"><div><h1>Take control of your photo archive.</h1><p>Find duplicate and similar photos. Compare, select and quarantine copies without permanently deleting them.</p><a class="primary repo-link" href="../">Project and releases</a><a class="secondary" href="Manuale_User_Guide.pdf">PDF user guide</a></div><img src="logo.svg" alt="FotoSfoltimento logo"></section>
-<h2>FotoSfoltimento 2.0</h2><section class="grid"><article class="card"><h3>Local scanning</h3><p>SHA-256, visual fingerprints, centered crops and resume.</p></article><article class="card"><h3>Review and quarantine</h3><p>Select across all pages, compare side by side and restore.</p></article><article class="card"><h3>MIT open source</h3><p>Italian and English, source code and CSV reports.</p></article></section>
-<div class="note"><strong>Availability:</strong> Windows 11 x64. Source is ready; use a binary release only after Windows build and testing. Visual similarities are suggestions, not proof.</div>
-</main>
-<footer>© 2026 Pietro Morena · MIT · Version 2.0.0</footer>
-<script>
-function lang(l){document.documentElement.lang=l;document.getElementById('italian').hidden=l!=='it';document.getElementById('english').hidden=l!=='en';for(const k of ['it','en'])document.getElementById(k).setAttribute('aria-pressed',String(k===l))}
-if(location.hostname.endsWith('.github.io')){const owner=location.hostname.split('.')[0];const project=location.pathname.split('/').filter(Boolean)[0];if(owner&&project){for(const a of document.querySelectorAll('.repo-link'))a.href='https://github.com/'+encodeURIComponent(owner)+'/'+encodeURIComponent(project)+'/releases'}}
-lang(navigator.language?.toLowerCase().startsWith('it')?'it':'en');
-</script>
+<footer>© 2026 Pietro Morena · <a href="https://github.com/petrus1982/FotoSfoltimento">Codice sorgente su GitHub</a> · <a href="https://github.com/petrus1982/FotoSfoltimento/blob/main/LICENSE">MIT License</a></footer>
 </body></html>
