@@ -1,0 +1,13 @@
+# Request for Packaging: FotoSfoltimento Mobile
+- Application ID: `it.pietromorena.fotosfoltimento.mobile`
+- Name: FotoSfoltimento Mobile
+- Upstream author: Pietro Morena (author consents to F-Droid inclusion)
+- License: MIT
+- Website: https://petrus1982.github.io/FotoSfoltimento/
+- Issue tracker: https://github.com/petrus1982/FotoSfoltimento/issues
+- Source repository: https://github.com/petrus1982/FotoSfoltimento (Android source must be committed as an unpacked buildable Gradle project under mobile/ before submission)
+- Release: `mobile-v1.0.0` (versionCode 2, versionName 1.0.0)
+- Description: Offline duplicate and similar photo finder, with user-confirmed Android trash and restore, Italian and English UI. No ads, accounts, tracking, internet permission or proprietary libraries.
+- Build: Gradle/Android SDK 36, JDK 17+, app module; no third-party dependencies. F-Droid independently builds and signs.
+- Fastlane descriptions provided in English and Italian. Actual device screenshots remain to be collected; do not use mockups as screenshots.
+- Test: beta successfully tested on physical smartphone by author; nine automated matcher tests passed. Stable version changes version metadata/UI label only. F-Droid review/build pending.
