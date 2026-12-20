@@ -6,7 +6,7 @@ from motore import *
 
 class MotorTest(unittest.TestCase):
     def setUp(self):
-        self.temp=tempfile.TemporaryDirectory(); self.root=Path(self.temp.name)/'Foto'; self.root.mkdir(); self.db=Path(self.temp.name)/'cache.db'
+        self.temp=tempfile.TemporaryDirectory(); self.root=Path(self.temp.name).resolve()/'Foto'; self.root.mkdir(); self.db=Path(self.temp.name)/'cache.db'
         self.a=self.root/'originale.png'; self.b=self.root/'duplicato.png'; self.small=self.root/'ridotta.jpg'; self.crop=self.root/'ritaglio.png'
         im=Image.new('RGB',(800,600),'#b2d8ea'); d=ImageDraw.Draw(im); d.rectangle((100,130,570,480),fill='#784a25'); d.ellipse((355,40,690,360),fill='#eeee62'); d.polygon([(0,599),(350,220),(799,599)],fill='#36684a'); im.save(self.a); shutil.copyfile(self.a,self.b); im.resize((400,300)).save(self.small,quality=95); im.crop((80,60,720,540)).save(self.crop)
         (self.root/'rotto.jpg').write_bytes(b'Not a photo');

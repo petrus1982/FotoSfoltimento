@@ -1,3 +1,10 @@
+# 2.1.0 – multiplatform update
+
+- Native Linux x64 and macOS Intel / Apple Silicon build support.
+- Platform-native data directories, file manager integration and macOS Command+A.
+- Native automated tests; manual Linux/macOS validation and Apple notarization pending.
+- The existing Windows 2.0.0 release remains available.
+
 # Changelog
 
 ## 2.0.0

@@ -12,7 +12,7 @@ def set_language(lang):
     LANG = lang if lang in ("it","en") else "en"
 
 EN = {
-    "FotoSfoltimento 2.0 • Archivio fotografico":"FotoSfoltimento 2.0 • Photo archive",
+    "FotoSfoltimento 2.1 • Archivio fotografico":"FotoSfoltimento 2.1 • Photo archive",
     "Archivio fotografico  •  Analisi locale e quarantena reversibile":"Photo archive  •  Local scanning and reversible quarantine",
     "Nessuna cartella selezionata":"No folder selected",
     "Seleziona la cartella contenente le fotografie.":"Select the folder containing your photos.",

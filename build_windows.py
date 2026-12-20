@@ -3,6 +3,7 @@
 import os,sys,struct,subprocess,hashlib,shutil,json
 from pathlib import Path
 from importlib.metadata import distribution
+from platform_support import APP_VERSION
 ROOT=Path(__file__).resolve().parent
 
 def collect_notices(dest):
@@ -34,7 +35,7 @@ def main():
     if test.exists(): test.unlink()
     subprocess.run([str(exe),'--self-test',str(test)],check=True,timeout=180)
     assert json.loads(test.read_text(encoding='utf-8'))['passed']
-    release=ROOT/'release'/'FotoSfoltimento_2.0.0_Windows_x64'
+    release=ROOT/'release'/f'FotoSfoltimento_{APP_VERSION}_Windows_x64'
     if release.exists(): shutil.rmtree(release)
     release.mkdir(parents=True)
     for source in [exe,test,ROOT/'LICENSE',ROOT/'THIRD_PARTY_NOTICES.md',ROOT/'Manuale_User_Guide.pdf',ROOT/'README.md']:

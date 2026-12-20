@@ -7,8 +7,10 @@ from PIL import Image, ImageOps, ImageTk
 from motore import *
 from i18n import tr, set_language, system_language
 import i18n
+from platform_support import data_directory, open_directory
 
-BASE=Path(os.environ.get('LOCALAPPDATA',str(Path.home()/'.local/share')))/'FotoSfoltimento'
+BASE=data_directory()
+UI_FONT='Segoe UI' if sys.platform=='win32' else ('Helvetica' if sys.platform=='darwin' else 'DejaVu Sans')
 BASE.mkdir(parents=True,exist_ok=True)
 BG='#f4f6f9'; DARK='#17324d'; ACCENT='#176d75'; MUTED='#637284'
 FILTERS={'Tutti i confronti':'all','Duplicati esatti':'exact','Somiglianze visive':'visual','Possibili ritagli':'crop','Non leggibili / note':'error','Quarantena':'moves'}
@@ -30,10 +32,10 @@ class App(tk.Tk):
         set_language(self.preferences.get('language',system_language()))
         self.restart_language=False
         self.filters={tr(label):key for label,key in FILTERS.items()}
-        self.title(tr('FotoSfoltimento 2.0 • Archivio fotografico')); self.geometry('1320x860'); self.minsize(1100,680); self.configure(bg=BG)
+        self.title(tr('FotoSfoltimento 2.1 • Archivio fotografico')); self.geometry(f'{min(1320,self.winfo_screenwidth()-40)}x{min(860,self.winfo_screenheight()-90)}'); self.minsize(min(1100,self.winfo_screenwidth()-40),min(680,self.winfo_screenheight()-90)); self.configure(bg=BG)
         self.rootpath=None; self.db=None; self.busy=False; self.pause=threading.Event(); self.stop=threading.Event(); self.events=queue.Queue(); self.rows=[]; self.selected_indices=set(); self.page=0; self.photos=[]; self.current=None
         self.folder=tk.StringVar(value=tr('Nessuna cartella selezionata')); self.status=tk.StringVar(value=tr('Seleziona la cartella contenente le fotografie.')); self.info=tk.StringVar(value=tr('Nessuna scansione')); self.stage=tk.StringVar(value=tr('In attesa')); self.filter=tk.StringVar(value=tr('Tutti i confronti')); self.sensitivity=tk.StringVar(value=tr('Equilibrata (5)')); self.crops=tk.BooleanVar(value=True); self.force=tk.BooleanVar(value=False); self.pageinfo=tk.StringVar(); self.selectioninfo=tk.StringVar(value=tr("0 selezionati")); self.detail=tk.StringVar(value=tr('Seleziona un confronto per esaminare le due foto.')); self.include=tk.BooleanVar(value=False)
-        self.style=ttk.Style(self); self.style.theme_use('clam'); self.style.configure('.',font=('Segoe UI',10)); self.style.configure('TFrame',background=BG); self.style.configure('TLabel',background=BG,foreground=DARK); self.style.configure('TButton',padding=(11,6)); self.style.configure('Accent.TButton',background=ACCENT,foreground='white'); self.style.map('Accent.TButton',background=[('disabled','#a3b6b7'),('active','#12565d')]); self.style.configure('Treeview',rowheight=27,background='white',fieldbackground='white',foreground=DARK); self.style.configure('Treeview.Heading',padding=6,background='#e8eef4',foreground=DARK); self.style.map('Treeview',background=[('selected','#cce6e8')],foreground=[('selected',DARK)]); self.style.configure('Horizontal.TProgressbar',background=ACCENT,troughcolor='#dee6ed'); self.style.configure('TCheckbutton',background=BG)
+        self.style=ttk.Style(self); self.style.theme_use('clam'); self.style.configure('.',font=(UI_FONT,10)); self.style.configure('TFrame',background=BG); self.style.configure('TLabel',background=BG,foreground=DARK); self.style.configure('TButton',padding=(11,6)); self.style.configure('Accent.TButton',background=ACCENT,foreground='white'); self.style.map('Accent.TButton',background=[('disabled','#a3b6b7'),('active','#12565d')]); self.style.configure('Treeview',rowheight=27,background='white',fieldbackground='white',foreground=DARK); self.style.configure('Treeview.Heading',padding=6,background='#e8eef4',foreground=DARK); self.style.map('Treeview',background=[('selected','#cce6e8')],foreground=[('selected',DARK)]); self.style.configure('Horizontal.TProgressbar',background=ACCENT,troughcolor='#dee6ed'); self.style.configure('TCheckbutton',background=BG)
         self.make_ui(); self.protocol('WM_DELETE_WINDOW',self.close); self.poll_timer=self.after(100,self.poll)
         try:
             saved=self.preferences; p=Path(saved['root']);
@@ -48,23 +50,24 @@ class App(tk.Tk):
         language_panel=tk.Frame(header,bg=DARK); language_panel.pack(side='right',anchor='n')
         tk.Label(language_panel,text='Lingua / Language',bg=DARK,fg='#c6d6e5').pack(anchor='e')
         self.language_box=ttk.Combobox(language_panel,textvariable=self.language_choice,values=['Italiano','English'],state='readonly',width=11); self.language_box.pack(anchor='e'); self.language_box.bind('<<ComboboxSelected>>',self.change_language)
-        tk.Label(header,text='FotoSfoltimento 2.0',font=('Segoe UI',23,'bold'),bg=DARK,fg='white').pack(anchor='w'); tk.Label(header,text=tr('Archivio fotografico  •  Analisi locale e quarantena reversibile'),font=('Segoe UI',10),bg=DARK,fg='#c6d6e5').pack(anchor='w'); tk.Label(header,text='© 2026 Pietro Morena  •  MIT',font=('Segoe UI',9),bg=DARK,fg='#c6d6e5').pack(anchor='w')
+        tk.Label(header,text='FotoSfoltimento 2.1',font=(UI_FONT,23,'bold'),bg=DARK,fg='white').pack(anchor='w'); tk.Label(header,text=tr('Archivio fotografico  •  Analisi locale e quarantena reversibile'),font=(UI_FONT,10),bg=DARK,fg='#c6d6e5').pack(anchor='w'); tk.Label(header,text='© 2026 Pietro Morena  •  MIT',font=(UI_FONT,9),bg=DARK,fg='#c6d6e5').pack(anchor='w')
         top=ttk.Frame(self,padding=(18,12)); top.pack(fill='x'); top.columnconfigure(1,weight=1)
-        self.pick=ttk.Button(top,text=tr('Scegli cartella…'),command=self.choose); self.pick.grid(row=0,column=0,padx=(0,12)); ttk.Label(top,textvariable=self.folder,font=('Segoe UI',11,'bold'),wraplength=790).grid(row=0,column=1,sticky='w'); self.scan_btn=ttk.Button(top,text=tr('Avvia / riprendi scansione'),style='Accent.TButton',command=self.start); self.scan_btn.grid(row=0,column=2,padx=4)
+        self.pick=ttk.Button(top,text=tr('Scegli cartella…'),command=self.choose); self.pick.grid(row=0,column=0,padx=(0,12)); ttk.Label(top,textvariable=self.folder,font=(UI_FONT,11,'bold'),wraplength=790).grid(row=0,column=1,sticky='w'); self.scan_btn=ttk.Button(top,text=tr('Avvia / riprendi scansione'),style='Accent.TButton',command=self.start); self.scan_btn.grid(row=0,column=2,padx=4)
         opts=ttk.Frame(top); opts.grid(row=1,column=0,columnspan=3,sticky='ew',pady=(9,0)); ttk.Label(opts,text=tr('Sensibilità visiva:')).pack(side='left'); self.combo=ttk.Combobox(opts,textvariable=self.sensitivity,values=[tr('Prudente (3)'),tr('Equilibrata (5)'),tr('Ampia (7)')],state='readonly',width=19); self.combo.pack(side='left',padx=6); self.cropcheck=ttk.Checkbutton(opts,text=tr('Cerca ritagli centrali'),variable=self.crops); self.cropcheck.pack(side='left',padx=10); self.forcecheck=ttk.Checkbutton(opts,text=tr('Rileggi tutti i file'),variable=self.force); self.forcecheck.pack(side='left',padx=6); self.pause_btn=ttk.Button(opts,text=tr('Pausa'),command=self.toggle_pause,state='disabled'); self.pause_btn.pack(side='right'); self.stop_btn=ttk.Button(opts,text=tr('Interrompi'),command=self.halt,state='disabled'); self.stop_btn.pack(side='right',padx=6)
-        self.progress=ttk.Progressbar(top,mode='determinate'); self.progress.grid(row=2,column=0,columnspan=3,sticky='ew',pady=(11,3)); ttk.Label(top,textvariable=self.stage).grid(row=3,column=0,columnspan=3,sticky='w'); ttk.Label(top,textvariable=self.info,foreground=ACCENT,font=('Segoe UI',10,'bold')).grid(row=4,column=0,columnspan=3,sticky='w',pady=(5,0))
+        self.progress=ttk.Progressbar(top,mode='determinate'); self.progress.grid(row=2,column=0,columnspan=3,sticky='ew',pady=(11,3)); ttk.Label(top,textvariable=self.stage).grid(row=3,column=0,columnspan=3,sticky='w'); ttk.Label(top,textvariable=self.info,foreground=ACCENT,font=(UI_FONT,10,'bold')).grid(row=4,column=0,columnspan=3,sticky='w',pady=(5,0))
         body=ttk.Frame(self,padding=(18,0,18,8)); body.pack(fill='both',expand=True)
-        toolbar=ttk.Frame(body); toolbar.pack(fill='x',pady=(3,8)); ttk.Label(toolbar,text=tr('Risultati'),font=('Segoe UI',15,'bold')).pack(side='left'); self.filterbox=ttk.Combobox(toolbar,textvariable=self.filter,values=list(self.filters),state='readonly',width=25); self.filterbox.pack(side='left',padx=12); self.filterbox.bind('<<ComboboxSelected>>',lambda _:self.refresh()); self.hidecheck=ttk.Checkbutton(toolbar,text=tr('Mostra anche coppie non più presenti'),variable=self.include,command=self.refresh); self.hidecheck.pack(side='left'); self.report_btn=ttk.Button(toolbar,text=tr('Esporta CSV…'),command=self.report); self.report_btn.pack(side='right')
+        toolbar=ttk.Frame(body); toolbar.pack(fill='x',pady=(3,8)); ttk.Label(toolbar,text=tr('Risultati'),font=(UI_FONT,15,'bold')).pack(side='left'); self.filterbox=ttk.Combobox(toolbar,textvariable=self.filter,values=list(self.filters),state='readonly',width=25); self.filterbox.pack(side='left',padx=12); self.filterbox.bind('<<ComboboxSelected>>',lambda _:self.refresh()); self.hidecheck=ttk.Checkbutton(toolbar,text=tr('Mostra anche coppie non più presenti'),variable=self.include,command=self.refresh); self.hidecheck.pack(side='left'); self.report_btn=ttk.Button(toolbar,text=tr('Esporta CSV…'),command=self.report); self.report_btn.pack(side='right')
         panes=ttk.Panedwindow(body,orient='vertical'); panes.pack(fill='both',expand=True)
         listpane=ttk.Frame(panes); panes.add(listpane,weight=2)
         cols=('tipo','a','b','score'); self.tree=ttk.Treeview(listpane,columns=cols,show='headings',selectmode='extended',height=9)
         for name,label,w in [('tipo',tr('Tipo'),155),('a',tr('Foto consigliata / originale'),390),('b',tr('Altra foto / destinazione'),390),('score',tr('Dettagli'),180)]: self.tree.heading(name,text=label); self.tree.column(name,width=w,minwidth=90,stretch=True)
         sb=ttk.Scrollbar(listpane,orient='vertical',command=self.tree.yview); self.tree.configure(yscrollcommand=sb.set); sb.pack(side='right',fill='y'); self.tree.pack(fill='both',expand=True); self.tree.bind('<<TreeviewSelect>>',self.selected); self.tree.bind('<Control-a>',self.select_all); self.tree.bind('<Control-A>',self.select_all)
+        if sys.platform=='darwin': self.tree.bind('<Command-a>',self.select_all); self.tree.bind('<Command-A>',self.select_all)
         nav=ttk.Frame(listpane); nav.pack(fill='x',pady=4); ttk.Button(nav,text=tr('‹ Precedente'),command=lambda:self.change_page(-1)).pack(side='left'); ttk.Button(nav,text=tr('Successiva ›'),command=lambda:self.change_page(1)).pack(side='left',padx=4); ttk.Label(nav,textvariable=self.pageinfo).pack(side='left',padx=10); self.bulk_btn=ttk.Button(nav,text=tr('Sposta tutti gli identici…'),command=self.bulk); self.bulk_btn.pack(side='right'); 
-        selectionbar=ttk.Frame(listpane); selectionbar.pack(fill='x',pady=(0,5)); self.all_btn=ttk.Button(selectionbar,text=tr('Seleziona tutti (tutte le pagine)'),command=self.select_all); self.all_btn.pack(side='left'); self.none_btn=ttk.Button(selectionbar,text=tr('Deseleziona tutti'),command=self.select_none); self.none_btn.pack(side='left',padx=6); ttk.Label(selectionbar,textvariable=self.selectioninfo,foreground=ACCENT,font=('Segoe UI',10,'bold')).pack(side='left',padx=8); self.select_btn=ttk.Button(selectionbar,text=tr('Sposta selezionati in quarantena…'),style='Accent.TButton',command=self.bulk_selected); self.select_btn.pack(side='right')
+        selectionbar=ttk.Frame(listpane); selectionbar.pack(fill='x',pady=(0,5)); self.all_btn=ttk.Button(selectionbar,text=tr('Seleziona tutti (tutte le pagine)'),command=self.select_all); self.all_btn.pack(side='left'); self.none_btn=ttk.Button(selectionbar,text=tr('Deseleziona tutti'),command=self.select_none); self.none_btn.pack(side='left',padx=6); ttk.Label(selectionbar,textvariable=self.selectioninfo,foreground=ACCENT,font=(UI_FONT,10,'bold')).pack(side='left',padx=8); self.select_btn=ttk.Button(selectionbar,text=tr('Sposta selezionati in quarantena…'),style='Accent.TButton',command=self.bulk_selected); self.select_btn.pack(side='right')
         preview=ttk.Frame(panes,padding=(0,6,0,0)); panes.add(preview,weight=3); ttk.Label(preview,textvariable=self.detail,wraplength=1100).pack(anchor='w',pady=(0,6)); pictures=ttk.Frame(preview); pictures.pack(fill='both',expand=True); self.labels=[]; self.descriptions=[]
         for i,title in enumerate([tr('FOTO CONSIGLIATA'),tr('ALTRA FOTO')]):
-            frame=tk.Frame(pictures,bg='white',highlightbackground='#d6dfe7',highlightthickness=1); frame.pack(side='left',fill='both',expand=True,padx=(0,5) if i==0 else (5,0)); tk.Label(frame,text=title,bg='white',fg=ACCENT,font=('Segoe UI',10,'bold')).pack(anchor='w',padx=10,pady=(8,0)); img=tk.Label(frame,bg='white',fg=MUTED,text=tr('Nessuna anteprima')); img.pack(fill='both',expand=True); self.labels.append(img); desc=tk.Label(frame,bg='white',fg=DARK,wraplength=470,justify='left',font=('Segoe UI',9)); desc.pack(fill='x',padx=10,pady=5); self.descriptions.append(desc)
+            frame=tk.Frame(pictures,bg='white',highlightbackground='#d6dfe7',highlightthickness=1); frame.pack(side='left',fill='both',expand=True,padx=(0,5) if i==0 else (5,0)); tk.Label(frame,text=title,bg='white',fg=ACCENT,font=(UI_FONT,10,'bold')).pack(anchor='w',padx=10,pady=(8,0)); img=tk.Label(frame,bg='white',fg=MUTED,text=tr('Nessuna anteprima')); img.pack(fill='both',expand=True); self.labels.append(img); desc=tk.Label(frame,bg='white',fg=DARK,wraplength=470,justify='left',font=(UI_FONT,9)); desc.pack(fill='x',padx=10,pady=5); self.descriptions.append(desc)
         actions=ttk.Frame(preview); actions.pack(fill='x',pady=(8,0)); self.left_btn=ttk.Button(actions,text=tr('Sposta foto sinistra…'),command=lambda:self.move_one('a')); self.left_btn.pack(side='left'); self.right_btn=ttk.Button(actions,text=tr('Sposta foto destra…'),command=lambda:self.move_one('b')); self.right_btn.pack(side='left',padx=6); self.restore_btn=ttk.Button(actions,text=tr('Ripristina dalla quarantena…'),command=self.restore_selected); self.restore_btn.pack(side='right'); ttk.Button(actions,text=tr('Apri quarantena'),command=self.open_quarantine).pack(side='right',padx=5)
         ttk.Label(self,textvariable=self.status,background='#e8eef4',padding=(18,8),wraplength=1100).pack(fill='x',side='bottom'); self.controls()
     def controls(self):
@@ -234,9 +237,8 @@ class App(tk.Tk):
         if not self.rootpath:return
         p=self.rootpath/QUAR
         if not p.is_dir(): messagebox.showinfo(tr('Quarantena'),tr('Non è ancora presente una cartella di quarantena.'));return
-        if os.name=='nt':
-            try: os.startfile(str(p))
-            except OSError as e: messagebox.showerror(tr('Errore'),str(e))
+        try: open_directory(p)
+        except OSError as e: messagebox.showerror(tr('Errore'),str(e))
     def report(self):
         if self.busy or not self.db:return
         p=filedialog.asksaveasfilename(title=tr('Esporta report'),defaultextension='.csv',initialfile='FotoSfoltimento_report.csv',filetypes=[('CSV','*.csv')]);
@@ -257,6 +259,9 @@ def main():
     if len(sys.argv)==3 and sys.argv[1]=='--self-test':
         from smoke_test import run_self_test
         return run_self_test(Path(sys.argv[2]))
+    if len(sys.argv)==3 and sys.argv[1]=='--gui-test':
+        from smoke_test import run_gui_test
+        return run_gui_test(Path(sys.argv[2]))
     while True:
         app=App(); app.mainloop()
         if not app.restart_language: return 0

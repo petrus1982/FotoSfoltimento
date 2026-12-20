@@ -1,10 +1,16 @@
-# FotoSfoltimento 2.0.0
+# FotoSfoltimento 2.1.0
 
 ![FotoSfoltimento logo](assets/logo.png)
 
 **Pietro Morena • 2026 • MIT • Italiano / English**
 
-Private photo duplicate finder for Windows 11 / Ricerca privata dei duplicati fotografici per Windows 11.
+Private photo duplicate finder for Windows 11, Linux and macOS / Ricerca privata dei duplicati fotografici per Windows 11, Linux e macOS.
+
+## Linux e macOS / Linux and macOS
+
+La versione 2.1 introduce il supporto nativo Linux x64 e macOS Intel / Apple Silicon. Vedi [istruzioni e limiti multipiattaforma](MULTIPLATFORM.md). Le build sono prodotte e testate separatamente; il collaudo manuale macOS/Linux è ancora da effettuare.
+
+Version 2.1 adds native Linux x64 and macOS Intel / Apple Silicon support. See [platform instructions and limitations](MULTIPLATFORM.md). Builds are produced and tested separately; manual macOS/Linux validation is still pending.
 
 ## Italiano
 
