@@ -1,0 +1,53 @@
+name: Publish Linux and macOS 2.1.0 preview
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/publish-unix-preview.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERIFIED_RUN: '50647223829'
+      VERIFIED_SHA: '6aac2b490cf5588cbfcbcc871bc73a5282d3267e'
+      TAG: v2.1.0-rc.1
+    steps:
+      - name: Verify native build and publish its existing artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh run view "$VERIFIED_RUN" --json conclusion --jq .conclusion)" = success
+          test "$(gh run view "$VERIFIED_RUN" --json headSha --jq .headSha)" = "$VERIFIED_SHA"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo 'Preview already exists; no files or tags overwritten.'
+            exit 0
+          fi
+          mkdir -p packages
+          for platform in Linux_x64 macOS_x64 macOS_arm64; do
+            gh run download "$VERIFIED_RUN" -n "FotoSfoltimento_2.1.0_${platform}" -D packages
+          done
+          (cd packages; sha256sum -c -- *.sha256)
+          test "$(find packages -maxdepth 1 -name '*.sha256' | wc -l)" -eq 3
+          test "$(find packages -maxdepth 1 \( -name '*.tar.gz' -o -name '*.zip' \) | wc -l)" -eq 3
+          cat > notes.md <<'NOTES'
+          ## Italiano
+          Anteprima di FotoSfoltimento 2.1.0 per Linux x64 (Ubuntu 22.04 come riferimento), macOS Intel x64 e Apple Silicon arm64 (macOS 15 come riferimento). Autore: Pietro Morena. Licenza MIT.
+
+          I tre pacchetti sono stati compilati e verificati automaticamente con successo; anche i test di regressione del codice Windows sono passati. Il collaudo manuale su Linux e macOS rimane da completare. La build macOS non è firmata con Developer ID né notarizzata da Apple: se il sistema la blocca, non disattivare Gatekeeper. Usare il sorgente in ambiente Python o attendere la notarizzazione. Prima di spostare foto, fare un backup e provare su un piccolo archivio di test.
+
+          Estrarre il pacchetto completo; su Linux avviare l'eseguibile dalla cartella FotoSfoltimento, su Mac aprire FotoSfoltimento.app. Consultare MULTIPLATFORM.md nel repository e verificare il checksum SHA-256. Windows 2.0.0 rimane la release stabile attuale.
+
+          ## English
+          Preview of FotoSfoltimento 2.1.0 for Linux x64 (Ubuntu 22.04 reference), macOS Intel x64 and Apple Silicon arm64 (macOS 15 reference), by Pietro Morena (MIT).
+
+          All three packages passed automated build and verification; Windows source regression tests also passed. Manual testing on Linux/macOS is pending. The macOS application has no Apple Developer ID signing or notarization. If macOS blocks launch, do not disable Gatekeeper; use the source in a local Python environment or wait for notarization. Back up your photos and test a small copy before any bulk move.
+
+          Extract the entire package; launch FotoSfoltimento from its Linux app directory or FotoSfoltimento.app on macOS. See MULTIPLATFORM.md and verify the SHA-256 checksum. Windows 2.0.0 remains the current stable release.
+          NOTES
+          gh release create "$TAG" packages/* --target "$VERIFIED_SHA" --title 'FotoSfoltimento 2.1.0 - Linux & macOS preview' --notes-file notes.md --prerelease --latest=false
