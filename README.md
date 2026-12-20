@@ -12,7 +12,7 @@ FotoSfoltimento individua copie esatte (SHA-256), potenziali somiglianze, versio
 
 ### Avvio
 
-- **Utenti finali:** dopo che è stata compilata e verificata una release Windows x64, estrarre il relativo ZIP e avviare `FotoSfoltimento.exe`. Python non è necessario per l'eseguibile. Il pacchetto sorgente non contiene ancora una build Windows collaudata.
+- **Utenti finali:** scaricare la [release 2.0.0 Windows x64](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v2.0.0), estrarre lo ZIP e avviare `FotoSfoltimento.exe`. Python non è necessario. Il primo test manuale su Windows 11 eseguito personalmente dall'autore Pietro Morena ha dato esito positivo. La firma digitale è in attesa di approvazione.
 - **Avvio dai sorgenti:** installare Python 3.10+ con Tcl/Tk; estrarre il progetto ed eseguire `Avvia_FotoSfoltimento.bat`. Internet è richiesto solo per scaricare le dipendenze.
 - **Compilazione:** con Python 3.12 x64 su Windows 11, eseguire `Compila_Windows_x64.bat`. Il programma crea e verifica un eseguibile autonomo nella cartella `release`. In alternativa usare GitHub Actions (vedere sotto).
 
@@ -28,7 +28,7 @@ FotoSfoltimento finds exact copies (SHA-256), potential visual matches, resized 
 
 ### Getting started
 
-- **End users:** once a verified Windows x64 release is built, extract its ZIP and run `FotoSfoltimento.exe`. Python is not required for the standalone executable. This source package does not yet include a verified Windows build.
+- **End users:** download the [Windows x64 release 2.0.0](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v2.0.0), extract its ZIP and run `FotoSfoltimento.exe`. Python is not required. Initial manual testing on Windows 11 by the author, Pietro Morena, was successful. Digital signing is pending.
 - **Run from source:** install Python 3.10+ with Tcl/Tk, extract the project and run `Avvia_FotoSfoltimento.bat`. The first run downloads required libraries.
 - **Build:** using Python 3.12 x64 on Windows 11, double-click `Compila_Windows_x64.bat`. The build script creates and verifies the standalone distribution in `release`. Alternatively, use GitHub Actions.
 
@@ -51,7 +51,7 @@ Close the old application and replace the program files. Do not remove the data 
 
 `python -m unittest discover -v` checks the engine, localization, bulk selection, cache, comparison and quarantine. `python FotoSfoltimento.py --self-test result.json` performs a non-interactive scan, move, restore and English CSV test. CI runs both source tests and the frozen application self-test before packaging.
 
-The supplied source was tested in Linux without a display. The Windows GUI and frozen Windows build must still be verified on Windows 11. Visual matching is heuristic: not all crops or transformations can be detected; similar photos may be distinct. Very low-contrast images are excluded from visual comparison, but exact SHA-256 matching still works. HEIC/RAW support depends on installed decoders; animated/multipage images are compared using the first frame. OS/library diagnostics may retain their original language.
+The supplied source was tested in Linux without a display. The Windows x64 release passed automated build tests and initial manual testing on Windows 11 by the author, Pietro Morena. This is not exhaustive testing; always back up important photo archives. The executable is not digitally signed yet. Visual matching is heuristic: not all crops or transformations can be detected; similar photos may be distinct. Very low-contrast images are excluded from visual comparison, but exact SHA-256 matching still works. HEIC/RAW support depends on installed decoders; animated/multipage images are compared using the first frame. OS/library diagnostics may retain their original language.
 
 ## License / Licenza
 
