@@ -1,10 +1,26 @@
-# FotoSfoltimento 2.1.0
+# FotoSfoltimento
 
 ![FotoSfoltimento logo](assets/logo.png)
 
 **Pietro Morena • 2026 • MIT • Italiano / English**
 
-Private photo duplicate finder for Windows 11, Linux and macOS / Ricerca privata dei duplicati fotografici per Windows 11, Linux e macOS.
+Private photo duplicate finder for Windows 11 and Android, with Linux and macOS preview builds / Ricerca privata dei duplicati fotografici per Windows 11 e Android, con anteprime Linux e macOS.
+
+**[Sito ufficiale / Official website](https://petrus1982.github.io/FotoSfoltimento/)** · [Supporto / Support](https://github.com/petrus1982/FotoSfoltimento/issues)
+
+## Download / Download
+
+| Piattaforma / Platform | Versione / Release | Download |
+|---|---|---|
+| Windows 11 x64 | 2.0.0 — stable | [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v2.0.0) |
+| Android 11+ | 1.0.0 — stable | [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/mobile-v1.0.0) · [SourceForge](https://sourceforge.net/projects/fotosfoltimento/files/Android-1.0.0/) |
+| Linux x64 and macOS Intel / Apple Silicon | 2.1.0 RC1 — preview | [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v2.1.0-rc.1) |
+
+## Android — FotoSfoltimento Mobile 1.0.0
+
+Versione ufficiale gratuita per Android 11 o successivo: copie esatte (SHA-256), somiglianze (dHash), confronto, selezione multipla, cestino di sistema e ripristino finché disponibile. Interfaccia IT/EN; nessuna pubblicità, account, tracciamento o permesso Internet. L’APK 1.0.0 è stato collaudato con esito positivo dall’autore su smartphone. [Scarica APK](https://github.com/petrus1982/FotoSfoltimento/releases/download/mobile-v1.0.0/FotoSfoltimento_Mobile_1.0.0.apk) e [checksum SHA-256](https://github.com/petrus1982/FotoSfoltimento/releases/download/mobile-v1.0.0/FotoSfoltimento_Mobile_1.0.0.apk.sha256); sorgenti e istruzioni in [mobile/](mobile/). Verificare il checksum prima dell’installazione, fare un backup e considerare che Android può svuotare automaticamente il cestino. Non ancora su Google Play o F-Droid.
+
+Official free release for Android 11 or later: exact SHA-256 and similar dHash detection, comparison, bulk selection, system trash and restore while available. No ads, accounts, tracking or Internet permission. The author successfully tested the 1.0.0 APK on a physical smartphone. [Download APK](https://github.com/petrus1982/FotoSfoltimento/releases/download/mobile-v1.0.0/FotoSfoltimento_Mobile_1.0.0.apk) and [SHA-256 checksum](https://github.com/petrus1982/FotoSfoltimento/releases/download/mobile-v1.0.0/FotoSfoltimento_Mobile_1.0.0.apk.sha256); source and build instructions in [mobile/](mobile/). Verify the checksum before installing and keep a backup; Android may automatically empty its trash. Not yet on Google Play or F-Droid.
 
 ## Linux e macOS / Linux and macOS
 
@@ -12,7 +28,7 @@ La versione 2.1 introduce il supporto nativo Linux x64 e macOS Intel / Apple Sil
 
 Version 2.1 adds native Linux x64 and macOS Intel / Apple Silicon support. See [platform instructions and limitations](MULTIPLATFORM.md). Builds are produced and tested separately; manual macOS/Linux validation is still pending.
 
-## Italiano
+## Italiano — desktop
 
 FotoSfoltimento individua copie esatte (SHA-256), potenziali somiglianze, versioni ridimensionate e ritagli centrali. Si possono confrontare le foto affiancate, selezionare tutti i risultati su tutte le pagine e spostare i candidati in quarantena reversibile, anche in massa. Le immagini non sono caricate online. L'app non cancella definitivamente le foto.
 
@@ -28,7 +44,7 @@ All'avvio scegliere **Italiano** o **English** in alto a destra. La scelta è me
 
 Chiudere l'applicazione precedente. Sostituire i file del programma senza eliminare la cartella dei dati locali `%LOCALAPPDATA%\FotoSfoltimento` o le quarantene. Il database precedente rimane compatibile. Le preferenze di lingua e cartella sono locali.
 
-## English
+## English — desktop
 
 FotoSfoltimento finds exact copies (SHA-256), potential visual matches, resized images and centered crops. Review images side by side, select results across all pages, and move candidates into a reversible quarantine, individually or in bulk. No photos are uploaded. The app never permanently deletes your photos.
 
@@ -49,7 +65,8 @@ Close the old application and replace the program files. Do not remove the data 
 - [Manuale utente / User guide (PDF)](Manuale_User_Guide.pdf)
 - [Technical documentation / Documentazione tecnica](TECHNICAL.md)
 - [Publishing guide / Guida alla pubblicazione](PUBLICATION.md)
-- [Project site / Pagina di presentazione](docs/index.html)
+- [Project site / Pagina di presentazione](https://petrus1982.github.io/FotoSfoltimento/)
+- [Support and issues / Assistenza e segnalazioni](https://github.com/petrus1982/FotoSfoltimento/issues)
 - [MIT License](LICENSE)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
