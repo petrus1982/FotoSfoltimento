@@ -1,0 +1,51 @@
+name: Publish official Windows 2.0.0
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
+      - run: python -m pip install -r requirements-build.txt
+      - run: python build_windows.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: release/FotoSfoltimento_2.0.0_Windows_x64.zip
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-release
+          path: release
+      - name: Publish stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## Italiano
+          Prima release ufficiale di FotoSfoltimento 2.0.0 per Windows 11 x64, di Pietro Morena (MIT).
+          Scaricare il file ZIP, estrarlo e avviare FotoSfoltimento.exe. Non serve installare Python.
+          Ricerca duplicati esatti e visivi, confronto fotografico, selezione massiva, quarantena reversibile e interfaccia italiano/inglese. Nessuna foto viene caricata online.
+          La compilazione automatica esegue i test del codice e dell'eseguibile. Il collaudo manuale dell'interfaccia su Windows 11 resta da completare; l'eseguibile non ha firma digitale. Prima dell'uso su archivi importanti, fare un backup e provare su poche immagini. Le somiglianze visive sono candidate, non duplicati certi.
+
+          ## English
+          First official FotoSfoltimento 2.0.0 release for Windows 11 x64, by Pietro Morena (MIT).
+          Download and extract the ZIP, then run FotoSfoltimento.exe. No Python installation needed.
+          Exact and visual duplicate detection, side-by-side comparison, bulk selection, reversible quarantine and Italian/English interface. No photos are uploaded.
+          The automated build checks the source and frozen executable. Manual GUI testing on Windows 11 is still pending; the executable is not digitally signed. Back up your archive and test a small folder first. Visual matches are candidates, not guaranteed duplicates.
+          EOF
+          sha256sum release/FotoSfoltimento_2.0.0_Windows_x64.zip > release/FotoSfoltimento_2.0.0_Windows_x64.zip.sha256
+          gh release create v2.0.0 release/FotoSfoltimento_2.0.0_Windows_x64.zip release/FotoSfoltimento_2.0.0_Windows_x64.zip.sha256 --target "$GITHUB_SHA" --title "FotoSfoltimento 2.0.0 - Windows x64" --notes-file notes.md --latest
