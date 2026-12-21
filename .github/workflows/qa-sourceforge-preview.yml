@@ -1,0 +1,59 @@
+name: Verify public SourceForge README preview
+on:
+  push:
+    branches: ['qa/release-2.1.0-unix']
+    paths: ['.github/workflows/qa-sourceforge-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch public file listing and check embedded README text
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --connect-timeout 15 --max-time 60 --retry 1 --max-filesize 5000000 'https://sourceforge.net/projects/fotosfoltimento/files/2.1.0-rc.1-Linux-macOS/' -o public.html
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+          class VisibleText(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.parts=[]
+                  self.skip=0
+                  self.preview_elements=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag in ('script','style','template'):
+                      self.skip += 1
+                  attrs=dict(attrs)
+                  if tag in ('div','section','article','pre') and any('readme' in attrs.get(k,'').lower() for k in ('id','class')):
+                      self.preview_elements.append((tag,attrs.get('id'),attrs.get('class')))
+              def handle_endtag(self,tag):
+                  if tag in ('script','style','template') and self.skip:
+                      self.skip -= 1
+              def handle_data(self,data):
+                  if not self.skip:
+                      self.parts.append(data)
+          p=VisibleText()
+          p.feed(Path('public.html').read_text(encoding='utf-8',errors='replace'))
+          text=re.sub(r'\s+',' ',' '.join(p.parts))
+          markers=[
+              'COLLAUDO AUTOMATICO SUPERATO - 21 dicembre 2026',
+              'AUTOMATED QA PASSED - 21 December 2026',
+              '57/57',
+              'La firma Developer ID e la notarizzazione Apple sono ancora in attesa.',
+              'Developer ID signing and Apple notarization remain pending.'
+          ]
+          print('README preview container candidates:',p.preview_elements)
+          for marker in markers:
+              present=marker in text
+              print(('PASS' if present else 'FAIL')+': '+marker)
+              assert present, marker
+          assert p.preview_elements, 'No README preview container identified'
+          print('Public listing contains the updated bilingual README in the server-delivered HTML outside script/style/template elements.')
+          PY
