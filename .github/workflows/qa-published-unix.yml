@@ -1,0 +1,141 @@
+name: QA published Unix release 2.1.0 RC1
+on:
+  workflow_dispatch:
+  push:
+    branches: ['qa/release-2.1.0-unix']
+    paths: ['.github/workflows/qa-published-unix.yml']
+permissions:
+  contents: read
+jobs:
+  qa:
+    name: QA ${{ matrix.platform }}
+    if: github.event.repository.private == false
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            platform: Linux_x64
+            architecture: x64
+            machine: x86_64
+            archive: FotoSfoltimento_2.1.0_Linux_x64.tar.gz
+            sha256: 7b64325715919ffdb9d1dda0ceed9edddc2c5fd2b484287b05fa6486fe01541a
+          - runner: macos-15-intel
+            platform: macOS_x64
+            architecture: x64
+            machine: x86_64
+            archive: FotoSfoltimento_2.1.0_macOS_x64.zip
+            sha256: ab5ae6eb49d2fca49351ea5dff2869235ad7b14e17a4f23b57ef057172bbad26
+          - runner: macos-15
+            platform: macOS_arm64
+            architecture: arm64
+            machine: arm64
+            archive: FotoSfoltimento_2.1.0_macOS_arm64.zip
+            sha256: c67e69ebc0ae28a7ebdf756c055d5b4336293cc8a8528c721d7eeade791db849
+    env:
+      ARCHIVE: ${{ matrix.archive }}
+      EXPECTED_SHA: ${{ matrix.sha256 }}
+      EXPECTED_MACHINE: ${{ matrix.machine }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v2.1.0-rc.1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: ${{ matrix.architecture }}
+      - name: Confirm native runner architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          uname -a
+          test "$(uname -m)" = "$EXPECTED_MACHINE"
+      - name: Install Linux GUI dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth python3-tk
+      - name: Download exact published archive and verify SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/qa-release"
+          cd "$RUNNER_TEMP/qa-release"
+          base="https://github.com/petrus1982/FotoSfoltimento/releases/download/v2.1.0-rc.1"
+          curl --fail --location --retry 3 --output "$ARCHIVE" "$base/$ARCHIVE"
+          curl --fail --location --retry 3 --output "$ARCHIVE.sha256" "$base/$ARCHIVE.sha256"
+          python - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          p = Path(os.environ["ARCHIVE"])
+          digest = hashlib.sha256(p.read_bytes()).hexdigest()
+          assert digest == os.environ["EXPECTED_SHA"], digest
+          assert Path(str(p) + ".sha256").read_text().split()[0] == digest
+          print("Published archive SHA-256 verified:", digest)
+          PY
+      - name: Extract and validate native binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/qa-release"
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            tar -xzf "$ARCHIVE"
+            exe="$PWD/${ARCHIVE%.tar.gz}/FotoSfoltimento/FotoSfoltimento"
+          else
+            ditto -x -k "$ARCHIVE" "$PWD"
+            exe="$PWD/${ARCHIVE%.zip}/FotoSfoltimento.app/Contents/MacOS/FotoSfoltimento"
+          fi
+          test -x "$exe"
+          file "$exe"
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            file "$exe" | grep -q 'x86-64'
+          else
+            lipo -archs "$exe" | grep -qw "$EXPECTED_MACHINE"
+          fi
+          echo "QA_EXE=$exe" >> "$GITHUB_ENV"
+      - name: Frozen package functional self-test
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          result = Path(os.environ["RUNNER_TEMP"]) / "self-test.json"
+          completed = subprocess.run([os.environ["QA_EXE"], "--self-test", str(result)], timeout=180)
+          if result.exists():
+              print(result.read_text())
+          assert completed.returncode == 0
+          data = json.loads(result.read_text())
+          assert data["passed"] and data["version"] == "2.1.0"
+          PY
+      - name: Frozen package GUI startup in Italian and English
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          result = Path(os.environ["RUNNER_TEMP"]) / "gui-test.json"
+          prefix = ["xvfb-run", "-a"] if os.environ["RUNNER_OS"] == "Linux" else []
+          completed = subprocess.run(prefix + [os.environ["QA_EXE"], "--gui-test", str(result)], timeout=180)
+          if result.exists():
+              print(result.read_text())
+          assert completed.returncode == 0
+          assert json.loads(result.read_text())["passed"]
+          PY
+      - name: Source regression tests (scan, selection, quarantine and restore)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements.txt
+          python -m unittest discover -v
+      - name: Inspect macOS distribution signature (informational)
+        if: ${{ !cancelled() && runner.os == 'macOS' && env.QA_EXE != '' }}
+        shell: bash
+        run: |
+          app="${QA_EXE%/Contents/MacOS/FotoSfoltimento}"
+          codesign -dv --verbose=2 "$app" 2>&1 || true
+          spctl --assess --type execute --verbose=4 "$app" 2>&1 || true
+          echo 'Informational only: this preview is not Developer ID signed/notarized. No security setting was modified.'
