@@ -24,9 +24,9 @@ Official free release for Android 11 or later: exact SHA-256 and similar dHash d
 
 ## Linux e macOS / Linux and macOS
 
-La versione 2.1 introduce il supporto nativo Linux x64 e macOS Intel / Apple Silicon. Vedi [istruzioni e limiti multipiattaforma](MULTIPLATFORM.md). Le build sono prodotte e testate separatamente; il collaudo manuale macOS/Linux è ancora da effettuare.
+La versione 2.1 introduce il supporto nativo Linux x64 e macOS Intel / Apple Silicon. Vedi [istruzioni e limiti multipiattaforma](MULTIPLATFORM.md). Il 21 dicembre 2026 i tre pacchetti pubblicati (Ubuntu 22.04 x64, macOS 15 Intel e Apple Silicon) hanno superato la verifica SHA-256, l'avvio grafico IT/EN, il self-test funzionale e 19 test di regressione ciascuno (57/57). [Rapporto GitHub Actions](https://github.com/petrus1982/FotoSfoltimento/actions/runs/50855518198). Il collaudo manuale approfondito rimane da completare; firma Developer ID e notarizzazione macOS sono in attesa. Gatekeeper ha respinto entrambe le build macOS nel controllo di distribuzione: non disattivarlo.
 
-Version 2.1 adds native Linux x64 and macOS Intel / Apple Silicon support. See [platform instructions and limitations](MULTIPLATFORM.md). Builds are produced and tested separately; manual macOS/Linux validation is still pending.
+Version 2.1 adds native Linux x64 and macOS Intel / Apple Silicon support. See [platform instructions and limitations](MULTIPLATFORM.md). On 21 December 2026 all three published packages (Ubuntu 22.04 x64, macOS 15 Intel and Apple Silicon) passed SHA-256 verification, IT/EN GUI startup, functional self-test and 19 regression tests each (57/57). [GitHub Actions report](https://github.com/petrus1982/FotoSfoltimento/actions/runs/50855518198). In-depth manual testing remains pending, as do macOS Developer ID signing and notarization. Gatekeeper rejected both Mac builds in the distribution assessment; do not disable it.
 
 ## Italiano — desktop
 

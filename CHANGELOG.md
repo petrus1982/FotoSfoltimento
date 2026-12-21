@@ -2,7 +2,8 @@
 
 - Native Linux x64 and macOS Intel / Apple Silicon build support.
 - Platform-native data directories, file manager integration and macOS Command+A.
-- Native automated tests; manual Linux/macOS validation and Apple notarization pending.
+- 21 Dec 2026: published Linux x64, macOS Intel x64 and Apple Silicon arm64 packages passed SHA-256 and architecture checks, frozen functional and bilingual GUI startup tests, and 19 regression tests each (57/57). [QA run](https://github.com/petrus1982/FotoSfoltimento/actions/runs/50855518198).
+- In-depth manual Linux/macOS validation remains pending; both Mac packages failed Gatekeeper distribution assessment. Developer ID signing and Apple notarization pending.
 - The existing Windows 2.0.0 release remains available.
 
 # Changelog
@@ -13,7 +14,7 @@
 - Logo, bilingual user guide, technical and publishing documentation.
 - Source and frozen executable self-tests and Windows x64 build automation.
 - Existing version 1.1 cache and quarantine retained.
-- Source package verified; Windows executable creation and interactive Windows 11 testing pending.
+- Source package and Windows executable verified; initial interactive Windows 11 test by the author succeeded. Windows signing pending.
 
 ## 1.1
 - Selection across all pages and bulk move/restore, including visual and crop candidates.
