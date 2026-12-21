@@ -1,0 +1,40 @@
+name: Update RC1 QA release notes
+on:
+  push:
+    branches: ['docs/rc1-qa-release-notes']
+    paths: ['.github/workflows/rc1-qa-release-notes.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v2.1.0-rc.1
+    steps:
+      - name: Append verified QA results to existing preview notes only
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --json isPrerelease --jq .isPrerelease | grep -qx true
+          gh release view "$TAG" --json body --jq .body > original.md
+          if grep -Fq '50855518198' original.md; then
+            echo 'QA notes already present; no change.'
+            exit 0
+          fi
+          cp original.md notes.md
+          cat >> notes.md <<'EOF'
+
+          ## Aggiornamento collaudo / QA update — 21 dicembre / December 2026
+
+          **IT:** I tre pacchetti pubblicati (Linux x64 / Ubuntu 22.04, macOS 15 Intel x64 e Apple Silicon arm64) hanno superato la verifica SHA-256, il controllo dell'architettura, il self-test funzionale, l'avvio grafico IT/EN e 19 test di regressione per piattaforma (57/57). Il collaudo manuale approfondito rimane da completare. Firma Developer ID e notarizzazione macOS sono ancora in attesa; entrambe le build Mac sono state respinte dalla verifica di distribuzione Gatekeeper. Non disattivare Gatekeeper. La RC1 rimane un'anteprima.
+
+          **EN:** All three published packages (Linux x64 / Ubuntu 22.04, macOS 15 Intel x64 and Apple Silicon arm64) passed SHA-256 and architecture checks, functional self-test, IT/EN GUI startup and 19 regression tests per platform (57/57). In-depth manual testing remains pending. macOS Developer ID signing and Apple notarization remain pending; both Mac builds were rejected by Gatekeeper's distribution assessment. Do not disable Gatekeeper. RC1 remains a preview.
+
+          [Rapporto completo / Full QA report](https://github.com/petrus1982/FotoSfoltimento/actions/runs/50855518198)
+          EOF
+          gh release edit "$TAG" --notes-file notes.md
+          gh release view "$TAG" --json body --jq .body | grep -F '50855518198'
