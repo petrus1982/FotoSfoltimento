@@ -47,5 +47,5 @@ jobs:
           Exact and visual duplicate detection, side-by-side comparison, bulk selection, reversible quarantine and Italian/English interface. No photos are uploaded.
           The automated build checks the source and frozen executable. Manual GUI testing on Windows 11 is still pending; the executable is not digitally signed. Back up your archive and test a small folder first. Visual matches are candidates, not guaranteed duplicates.
           EOF
-          sha256sum release/FotoSfoltimento_2.0.0_Windows_x64.zip > release/FotoSfoltimento_2.0.0_Windows_x64.zip.sha256
+          (cd release && sha256sum FotoSfoltimento_2.0.0_Windows_x64.zip > FotoSfoltimento_2.0.0_Windows_x64.zip.sha256)
           gh release create v2.0.0 release/FotoSfoltimento_2.0.0_Windows_x64.zip release/FotoSfoltimento_2.0.0_Windows_x64.zip.sha256 --target "$GITHUB_SHA" --title "FotoSfoltimento 2.0.0 - Windows x64" --notes-file notes.md --latest
