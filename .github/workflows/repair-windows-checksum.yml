@@ -1,0 +1,42 @@
+name: Repair Windows release checksum
+on:
+  push:
+    branches: [qa/release-2.1.0-unix]
+    paths: [.github/workflows/repair-windows-checksum.yml]
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Replace checksum only and verify published archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          name=FotoSfoltimento_2.0.0_Windows_x64.zip
+          expected=3f912d89fb2b8c69e22f2ad7dd1ba1ab026f8b6ea88f9a1cf6f8cdbf7caecfdd
+          mkdir backup
+          gh release download v2.0.0 -p "$name" -p "$name.sha256"
+          test "$(sha256sum "$name" | cut -d ' ' -f1)" = "$expected"
+          test "$(awk '{print $1}' "$name.sha256")" = "$expected"
+          cp "$name.sha256" backup/
+          sha256sum "$name" > "$name.sha256"
+          sha256sum -c "$name.sha256"
+          if ! cmp -s "$name.sha256" "backup/$name.sha256"; then
+            if ! gh release upload v2.0.0 "$name.sha256" --clobber; then
+              gh release upload v2.0.0 "backup/$name.sha256" --clobber
+              exit 1
+            fi
+          fi
+          mkdir verify
+          cd verify
+          curl -fsSL "https://github.com/$GH_REPO/releases/download/v2.0.0/$name" -o "$name"
+          curl -fsSL "https://github.com/$GH_REPO/releases/download/v2.0.0/$name.sha256" -o "$name.sha256"
+          cmp "$name.sha256" "../$name.sha256"
+          sha256sum -c "$name.sha256"
+          test "$(sha256sum "$name" | cut -d ' ' -f1)" = "$expected"
+          echo "PUBLIC CHECKSUM VERIFIED"
+          cat "$name.sha256"
