@@ -1,0 +1,26 @@
+name: Verify public SourceForge README
+on:
+  push:
+    branches: ['qa/release-2.1.0-unix']
+    paths: ['.github/workflows/qa-sourceforge-readme.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify published README via public download URL
+        shell: bash
+        run: |
+          set -euo pipefail
+          url='https://downloads.sourceforge.net/project/fotosfoltimento/2.1.0-rc.1-Linux-macOS/README.txt'
+          curl -fL --connect-timeout 15 --max-time 60 --retry 1 --max-filesize 100000 "$url" -o README.txt
+          sha256sum README.txt
+          wc -c README.txt
+          printf '%s  README.txt\n' '5ce4d3d9d538fb4fb828958c1fb9d999a75594a8953001d43375c07a2fea8645' | sha256sum -c -
+          grep -F '57/57' README.txt
+          grep -F 'Developer ID' README.txt
+          echo 'Public README matches the prepared bilingual file byte for byte.'
