@@ -1,0 +1,148 @@
+name: Audit public downloads and SHA-256 integrity
+on:
+  push:
+    branches: ['qa/release-2.1.0-unix']
+    paths: ['.github/workflows/qa-public-downloads.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Audit GitHub release assets, SourceForge public mirror and bilingual website
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import concurrent.futures, hashlib, json, os, re, subprocess, tempfile
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin, urlsplit, unquote
+          from threading import Lock
+          
+          ASSETS = [{"name":"FotoSfoltimento_2.0.0_Windows_x64.zip","digest":"sha256:3f912d89fb2b8c69e22f2ad7dd1ba1ab026f8b6ea88f9a1cf6f8cdbf7caecfdd","size":20452944,"url":"https://github.com/petrus1982/FotoSfoltimento/releases/download/v2.0.0/FotoSfoltimento_2.0.0_Windows_x64.zip"},{"name":"FotoSfoltimento_2.0.0_Windows_x64.zip.sha256","digest":"sha256:367c8507c088b6bc0d0382e04da6a1c6d34b9a7f825dbfb25fb24ffd530e079e","size":112,"url":"https://github.com/petrus1982/FotoSfoltimento/releases/download/v2.0.0/FotoSfoltimento_2.0.0_Windows_x64.zip.sha256"},{"name":"FotoSfoltimento_2.1.0_Linux_x64.tar.gz","digest":"sha256:7b64325715919ffdb9d1dda0ceed9edddc2c5fd2b484287b05fa6486fe01541a","size":35468432,"url":"https://github.com/petrus1982/FotoSfoltimento/releases/download/v2.1.0-rc.1/FotoSfoltimento_2.1.0_Linux_x64.tar.gz"},{"name":"FotoSfoltimento_2.1.0_Linux_x64.tar.gz.sha256","digest":"sha256:b180403b5cc2e13788de8e3aca6ba70fdbc87158cd7f8632dcf37021484db744","size":105,"url":"https://github.com/petrus1982/FotoSfoltimento/releases/download/v2.1.0-rc.1/FotoSfoltimento_2.1.0_Linux_x64.tar.gz.sha256"},{"name":"FotoSfoltimento_2.1.0_macOS_arm64.zip","digest":"sha256:c67e69ebc0ae28a7ebdf756c055d5b4336293cc8a8528c721d7eeade791db849","size":16841757,"url":"https://github.com/petrus1982/FotoSfoltimento/releases/download/v2.1.0-rc.1/FotoSfoltimento_2.1.0_macOS_arm64.zip"},{"name":"FotoSfoltimento_2.1.0_macOS_arm64.zip.sha256","digest":"sha256:3001bf9f60df20e03e88dc54fb786d65b032b0220ceaf3a5ec01683f5ff6d028","size":104,"url":"https://github.com/petrus1982/FotoSfoltimento/releases/download/v2.1.0-rc.1/FotoSfoltimento_2.1.0_macOS_arm64.zip.sha256"},{"name":"FotoSfoltimento_2.1.0_macOS_x64.zip","digest":"sha256:ab5ae6eb49d2fca49351ea5dff2869235ad7b14e17a4f23b57ef057172bbad26","size":18292980,"url":"https://github.com/petrus1982/FotoSfoltimento/releases/download/v2.1.0-rc.1/FotoSfoltimento_2.1.0_macOS_x64.zip"},{"name":"FotoSfoltimento_2.1.0_macOS_x64.zip.sha256","digest":"sha256:f05b3557717f0412378da6d64fb4cd194008be9a2d7643b6562977774fc230c5","size":102,"url":"https://github.com/petrus1982/FotoSfoltimento/releases/download/v2.1.0-rc.1/FotoSfoltimento_2.1.0_macOS_x64.zip.sha256"},{"name":"FotoSfoltimento_Mobile_1.0.0.apk","digest":"sha256:2544478267556d25ef87dba51116c3ed6b6ab50ddd581db396a0819ace860422","size":49646,"url":"https://github.com/petrus1982/FotoSfoltimento/releases/download/mobile-v1.0.0/FotoSfoltimento_Mobile_1.0.0.apk"},{"name":"FotoSfoltimento_Mobile_1.0.0.apk.sha256","digest":"sha256:e29650e20fa0d49df22491b1dde0bd6a9b7a85ff22e7a0f969a0a42999662990","size":99,"url":"https://github.com/petrus1982/FotoSfoltimento/releases/download/mobile-v1.0.0/FotoSfoltimento_Mobile_1.0.0.apk.sha256"},{"name":"FotoSfoltimento_Mobile_1.0.0_Sorgenti.zip","digest":"sha256:451fe695a355e4142b1d371a73d908deda0a41811e770c87e5b1617be403d258","size":86007,"url":"https://github.com/petrus1982/FotoSfoltimento/releases/download/mobile-v1.0.0/FotoSfoltimento_Mobile_1.0.0_Sorgenti.zip"}]
+          ASSETS = {a["name"]: a for a in ASSETS}
+          BASE = 'https://sourceforge.net/projects/fotosfoltimento/files/'
+          MIRROR = 'https://downloads.sourceforge.net/project/fotosfoltimento/'
+          SITE = 'https://petrus1982.github.io/FotoSfoltimento/'
+          FOLDERS = ['', '2.1.0-rc.1-Linux-macOS/', 'Android-1.0.0/']
+          PRODUCTS = [a for a in ASSETS if a.endswith(('.zip','.tar.gz','.apk')) and not a.endswith('_Sorgenti.zip')]
+          errors=[]; warnings=[]; lock=Lock()
+          tmp=Path(tempfile.mkdtemp(prefix='public-download-qa-'))
+          def report(status, message):
+              with lock:
+                  print(f'{status} | {message}', flush=True)
+                  if status=='FAIL': errors.append(message)
+                  elif status=='WARN': warnings.append(message)
+          def fetch(url, target, maxsize=150_000_000):
+              p=subprocess.run(['curl','-fsSL','--connect-timeout','15','--max-time','90','--retry','1','--max-filesize',str(maxsize),'-o',str(target),'-w','%{http_code}',url],capture_output=True,text=True)
+              if p.returncode!=0: raise RuntimeError(f'curl {p.returncode}, HTTP {p.stdout}: {p.stderr.strip()}')
+              if not target.is_file() or target.stat().st_size==0: raise RuntimeError('Empty response')
+              return target
+          class Links(HTMLParser):
+              def __init__(self): super().__init__(convert_charrefs=True); self.links=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=='a':
+                      h=dict(attrs).get('href')
+                      if h: self.links.append(h)
+          def anchors(url, label):
+              path=fetch(url,tmp/(label+'.html'),5_000_000)
+              p=Links(); p.feed(path.read_text(encoding='utf-8',errors='replace'))
+              return {urljoin(url,h) for h in p.links}
+          def digest(p):
+              with p.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
+          def download(vendor,name,url, expected=None):
+              target=tmp/vendor/name
+              target.parent.mkdir(exist_ok=True,parents=True)
+              try:
+                  fetch(url,target)
+                  actual=digest(target)
+                  if expected and actual!=expected['digest'].split(':')[1]: raise RuntimeError(f'SHA256 differs: {actual}')
+                  if expected and target.stat().st_size!=expected['size']: raise RuntimeError(f'Size differs: {target.stat().st_size}')
+                  report('PASS',f'{vendor} | {name} | {target.stat().st_size} bytes | sha256 {actual}')
+                  return target
+              except Exception as e: report('FAIL',f'{vendor} | {name} | {e}'); return None
+          def check_pair(vendor, name, files):
+              p=files.get(name); side=files.get(name+'.sha256')
+              if not p or not side: report('FAIL',f'{vendor} | missing package or sidecar: {name}');return
+              try:
+                  line=side.read_text(encoding='utf-8-sig').strip().splitlines()[0]
+                  m=re.fullmatch(r'([a-fA-F0-9]{64})[ \t]+\*?(.+)',line)
+                  if not m: raise ValueError(f'Invalid checksum format: {line!r}')
+                  if m[1].lower()!=digest(p): raise ValueError('Checksum does not match package')
+                  if Path(m[2]).name!=name: raise ValueError(f'Checksum references unexpected filename {m[2]}')
+                  report('PASS',f'{vendor} | checksum content matches {name}')
+                  if m[2]!=name: report('WARN',f'{vendor} | checksum references {m[2]} rather than basename {name}; direct sha256sum -c from flat download folder may fail')
+              except Exception as e: report('FAIL',f'{vendor} | checksum {name} | {e}')
+          # GitHub: every published release asset including Android source ZIP.
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+              gh=dict(zip(ASSETS,ex.map(lambda name:download('GitHub',name,ASSETS[name]['url'],ASSETS[name]),ASSETS)))
+          for name in PRODUCTS: check_pair('GitHub',name,gh)
+          
+          # SourceForge: inspect public folders, find exact file anchors and use public download mirror.
+          sf_urls={}; sf_landing={}
+          for i,folder in enumerate(FOLDERS):
+              try:
+                  links=anchors(BASE+folder,f'sf-folder-{i}')
+                  report('PASS',f'SourceForge public folder {folder or "/"}')
+                  for link in links:
+                      parsed=urlsplit(link)
+                      path=unquote(parsed.path)
+                      prefix='/projects/fotosfoltimento/files/'+folder
+                      if parsed.hostname=='sourceforge.net' and path.startswith(prefix) and path.endswith('/download'):
+                          name=path[len(prefix):-len('/download')]
+                          if '/' not in name and name and name!='latest':
+                              sf_urls[name]=MIRROR+folder+name
+                              sf_landing[name]=link
+              except Exception as e: report('FAIL',f'SourceForge folder {folder}: {e}')
+          print('SourceForge public file anchors:',sorted(sf_urls),flush=True)
+          for name in PRODUCTS:
+              for key in [name,name+'.sha256']:
+                  if key not in sf_urls: report('FAIL',f'SourceForge | missing public file link {key}')
+          # Includes public README, other listed downloads and any source ZIP if present.
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+              sf=dict(zip(sf_urls,ex.map(lambda name:download('SourceForge',name,sf_urls[name],ASSETS.get(name)),sf_urls)))
+          for name in PRODUCTS: check_pair('SourceForge',name,sf)
+          for name,p in sf.items():
+              if p and gh.get(name):
+                  report('PASS' if digest(p)==digest(gh[name]) else 'FAIL',f'GitHub/SourceForge identical bytes | {name}')
+              if p and name not in ASSETS:
+                  report('INFO',f'SourceForge additional file | {name} | no matching release asset metadata; downloaded SHA-256 shown above')
+          # Actual published bilingual website: required link targets and downloadable manual.
+          expected={ASSETS[n]['url'] for p in PRODUCTS for n in [p,p+'.sha256']}
+          manuals=set()
+          for i,page in enumerate([SITE,SITE+'en.html']):
+              try:
+                  links=anchors(page,f'website-{i}')
+                  report('PASS',f'Website HTTP response | {page}')
+                  for url in sorted(expected):
+                      report('PASS' if url in links and gh.get(unquote(urlsplit(url).path.rsplit('/',1)[1])) else 'FAIL',f'Website {i+1} | expected download link and verified payload | {url}')
+                  for url in links:
+                      path=urlsplit(url).path
+                      if path.endswith('/Manuale_User_Guide.pdf'): manuals.add(url)
+                      elif re.search(r'\.(?:zip|tar\.gz|apk|sha256)$',path,re.I) and url not in expected:
+                          if url not in {a['url'] for a in ASSETS.values()}:
+                              report('WARN',f'Website extra download target not in manifest: {url}')
+                          else:
+                              name=unquote(path.rsplit('/',1)[1])
+                              report('PASS' if gh.get(name) else 'FAIL',f'Website additional release asset | {url}')
+                      elif url.startswith(BASE):
+                          if url.rstrip('/')+'/' in [BASE+f for f in FOLDERS]:
+                              report('PASS',f'Website SourceForge destination checked | {url}')
+                          else: report('INFO',f'Website SourceForge link | {url}')
+                  if not any(urlsplit(x).path.endswith('/Manuale_User_Guide.pdf') for x in links):
+                      report('FAIL',f'Website {i+1} | missing manual PDF link')
+              except Exception as e: report('FAIL',f'Website {page}: {e}')
+          for url in manuals:
+              try:
+                  p=fetch(url,tmp/'manual.pdf',15_000_000)
+                  if not p.read_bytes().startswith(b'%PDF-'): raise ValueError('Not a PDF')
+                  report('PASS',f'Website PDF manual | {url} | {p.stat().st_size} bytes')
+              except Exception as e: report('FAIL',f'Website PDF manual {url}: {e}')
+          print(f'SUMMARY: {len(errors)} failures, {len(warnings)} warnings',flush=True)
+          if errors: raise SystemExit(1)
+          
+          PY
