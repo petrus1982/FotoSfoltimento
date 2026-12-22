@@ -1,4 +1,6 @@
 # FotoSfoltimento
+> **Development branch / Ramo di sviluppo:** FotoSfoltimento 3.0.0-beta.1 (desktop dashboard). See / Vedi [DASHBOARD_3.0.md](DASHBOARD_3.0.md). Existing stable releases are unchanged / Le release stabili esistenti non vengono sostituite.
+
 
 ![FotoSfoltimento logo](assets/logo.png)
 

@@ -1,3 +1,12 @@
+# 3.0.0-beta.1 — Dashboard (development)
+
+- New desktop dashboard, light/dark themes, persisted theme and bilingual navigation.
+- Real archive statistics and stage-based progress with a cautious phase time estimate.
+- Search, paginated list and thumbnail grid, side-by-side comparison and zoom.
+- Dedicated reversible quarantine and move/restore history.
+- Unchanged matching and quarantine engine; existing cache and safety checks retained.
+- Automated native GUI QA configured. Stable publication and manual testing pending.
+
 # 2.1.0 – multiplatform update
 
 - Native Linux x64 and macOS Intel / Apple Silicon build support.

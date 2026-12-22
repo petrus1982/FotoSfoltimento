@@ -5,7 +5,7 @@ import sys
 import subprocess
 from pathlib import Path
 
-APP_VERSION = "2.1.0"
+APP_VERSION = "3.0.0-beta.1"
 
 
 def data_directory(platform=None, env=None, home=None):
