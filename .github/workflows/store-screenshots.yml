@@ -1,0 +1,25 @@
+name: Store screenshots (Windows)
+on:
+  push:
+    branches: [store-screenshots]
+    paths:
+      - capture_store.py
+      - .github/workflows/store-screenshots.yml
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt scikit-image==0.25.2 pywin32
+      - run: python capture_store.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FotoSfoltimento_3.0_Microsoft_Store_Screenshot
+          path: store-screenshots/
+          retention-days: 30
