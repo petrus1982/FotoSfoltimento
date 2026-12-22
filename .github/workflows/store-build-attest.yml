@@ -1,0 +1,89 @@
+name: Windows Store candidate and build provenance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packaging/msix/**'
+      - '.github/workflows/store-build-attest.yml'
+  workflow_dispatch:
+    inputs:
+      identity:
+        description: 'Exact Store Package/Identity/Name; leave blank for development candidate'
+        required: false
+        type: string
+      publisher:
+        description: 'Exact Store Package/Identity/Publisher'
+        required: false
+        type: string
+      publisher_display:
+        description: 'Exact Store Package/Properties/PublisherDisplayName'
+        required: false
+        type: string
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+jobs:
+  build:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - run: python -m pip install -r requirements-build.txt
+      - run: python build_windows.py
+      - name: Test frozen dashboard
+        run: |
+          python -c "import subprocess; subprocess.run(['dist/FotoSfoltimento.exe','--gui-test','frozen-gui-result.json'],check=True,timeout=180)"
+          Get-Content frozen-gui-result.json
+      - name: Build and verify MSIX
+        env:
+          STORE_IDENTITY: ${{ inputs.identity }}
+          STORE_PUBLISHER: ${{ inputs.publisher }}
+          STORE_DISPLAY: ${{ inputs.publisher_display }}
+        shell: pwsh
+        run: |
+          $src = 'release/FotoSfoltimento_3.0.0_Windows_x64'
+          New-Item -ItemType Directory -Force candidate | Out-Null
+          Copy-Item dist/FotoSfoltimento.exe candidate/FotoSfoltimento_3.0.0_CI_Windows_x64.exe
+          Copy-Item "release/FotoSfoltimento_3.0.0_Windows_x64.zip" candidate/FotoSfoltimento_3.0.0_CI_Windows_x64.zip
+          if (-not $env:STORE_IDENTITY -and -not $env:STORE_PUBLISHER -and -not $env:STORE_DISPLAY) {
+            python packaging/msix/build_msix.py --source $src --output candidate/FotoSfoltimento_3.0.0_DEV_x64.msix --development
+          } else {
+            python packaging/msix/build_msix.py --source $src --output candidate/FotoSfoltimento_3.0.0_Store_x64.msix --identity "$env:STORE_IDENTITY" --publisher "$env:STORE_PUBLISHER" --publisher-display "$env:STORE_DISPLAY"
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item dist/self-test.json candidate/
+          Copy-Item frozen-gui-result.json candidate/
+          Get-ChildItem candidate -File | Where-Object Extension -in '.exe','.zip','.msix' | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(),$_.Name
+          } | Set-Content -Encoding ascii candidate/SHA256SUMS.txt
+      - name: Attest the new build outputs
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            candidate/*.exe
+            candidate/*.zip
+            candidate/*.msix
+      - name: Verify the published provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          Get-ChildItem candidate -File | Where-Object Extension -in '.exe','.zip','.msix' | ForEach-Object {
+            gh attestation verify $_.FullName --repo "${{ github.repository }}"
+            if ($LASTEXITCODE -ne 0) { throw "Attestation verification failed: $($_.Name)" }
+          }
+      - name: Upload distinct CI artifacts (not a public release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: FotoSfoltimento-Store-preparation-x64
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 14
