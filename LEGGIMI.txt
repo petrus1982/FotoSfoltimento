@@ -1,17 +1,17 @@
-FOTOSFOLTIMENTO 2.0.0 - Pietro Morena - MIT
+FOTOSFOLTIMENTO 3.0.0 - Pietro Morena - MIT
 
 ITALIANO
-Apri README.md e Manuale_User_Guide.pdf.
+Apri README.md e DASHBOARD_3.0.md (il PDF storico descrive la precedente interfaccia).
 Questo è il pacchetto sorgente open source, non contiene un EXE già compilato.
 Per avviare da sorgente: installa Python 3.10+ e fai doppio clic su Avvia_FotoSfoltimento.bat.
 Per generare l'EXE autonomo su Windows x64: installa Python 3.12 x64, poi esegui Compila_Windows_x64.bat.
 La procedura verifica i test e crea la cartella release. Collauda su una piccola copia di foto.
-Usa il menu Lingua / Language per cambiare lingua.
+Usa Impostazioni / Settings → Lingua / Language per cambiare lingua.
 
 ENGLISH
-Open README.md and Manuale_User_Guide.pdf.
+Open README.md and DASHBOARD_3.0.md (the historical PDF shows the earlier interface).
 This is the open-source package; it does not contain a prebuilt EXE.
 To run from source: install Python 3.10+ and double-click Avvia_FotoSfoltimento.bat.
 To build the standalone EXE on Windows x64: install Python 3.12 x64, then run Compila_Windows_x64.bat.
 It runs tests and creates the release folder. Test on a small copy of your archive.
-Use Lingua / Language to switch between Italian and English.
+Use Settings → Lingua / Language to switch between Italian and English.

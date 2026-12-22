@@ -6,8 +6,7 @@
 
 La versione 2.1 aggiunge la compatibilità nativa. Il motore locale, la selezione
 massiva, il confronto e la quarantena reversibile restano gli stessi.
-La release Windows 2.0.0 rimane disponibile e ha superato un primo test
-manuale dell'autore.
+Questa guida riguarda i pacchetti anteprima 2.1 già pubblicati. La release Windows stabile attuale è 3.0.0.
 
 **Collaudo automatico del 21 dicembre 2026:** i pacchetti pubblicati Linux x64 (Ubuntu 22.04), macOS 15 Intel x64 e Apple Silicon arm64 hanno superato la verifica SHA-256, il controllo dell'architettura, il self-test funzionale, l'avvio grafico IT/EN e 19 test di regressione ciascuno (57/57). [Rapporto GitHub Actions](https://github.com/petrus1982/FotoSfoltimento/actions/runs/50855518198). Il collaudo manuale approfondito sulle tre piattaforme rimane da completare. Gatekeeper ha respinto entrambe le build Mac nella verifica di distribuzione: firma Developer ID e notarizzazione Apple sono ancora in attesa.
 
@@ -41,8 +40,7 @@ i percorsi assoluti sono diversi.
 ## English
 
 Version 2.1 adds native support while preserving the original local scan,
-bulk selection, preview and reversible quarantine. Windows 2.0.0 remains
-available; its author performed an initial successful manual test.
+bulk selection, preview and reversible quarantine. This guide refers to the published 2.1 preview packages. The current stable Windows release is 3.0.0.
 **Automated QA, 21 December 2026:** the published Linux x64 (Ubuntu 22.04), macOS 15 Intel x64 and Apple Silicon arm64 packages passed SHA-256 and architecture checks, functional self-test, IT/EN GUI startup and 19 regression tests each (57/57). [GitHub Actions report](https://github.com/petrus1982/FotoSfoltimento/actions/runs/50855518198). In-depth manual validation remains pending. Gatekeeper rejected both Mac builds in its distribution assessment: Developer ID signing and Apple notarization remain pending.
 
 - **Linux x86_64:** extract the tar.gz keeping the entire app directory together
