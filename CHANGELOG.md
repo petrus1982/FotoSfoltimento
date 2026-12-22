@@ -1,11 +1,11 @@
-# 3.0.0-beta.1 — Dashboard (development)
+# 3.0.0 — Dashboard (22 December 2026)
 
 - New desktop dashboard, light/dark themes, persisted theme and bilingual navigation.
 - Real archive statistics and stage-based progress with a cautious phase time estimate.
 - Search, paginated list and thumbnail grid, side-by-side comparison and zoom.
 - Dedicated reversible quarantine and move/restore history.
 - Unchanged matching and quarantine engine; existing cache and safety checks retained.
-- Automated native GUI QA configured. Stable publication and manual testing pending.
+- Windows 11 x64 stable release: author personally tested the 3.0.0-beta.1 dashboard successfully. The final build retains the tested behavior and changes the version labels. Windows signing pending. Linux/macOS 2.1 previews and Android 1.0 remain available.
 
 # 2.1.0 – multiplatform update
 

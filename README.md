@@ -1,5 +1,5 @@
 # FotoSfoltimento
-> **Development branch / Ramo di sviluppo:** FotoSfoltimento 3.0.0-beta.1 (desktop dashboard). See / Vedi [DASHBOARD_3.0.md](DASHBOARD_3.0.md). Existing stable releases are unchanged / Le release stabili esistenti non vengono sostituite.
+> **FotoSfoltimento 3.0.0 — Windows 11 x64:** nuova dashboard professionale, temi chiaro/scuro, italiano/inglese. La beta è stata collaudata personalmente dall’autore con esito positivo. / New professional dashboard, light/dark themes, Italian/English. The author successfully tested the beta on Windows 11. See / Vedi [DASHBOARD_3.0.md](DASHBOARD_3.0.md).
 
 
 ![FotoSfoltimento logo](assets/logo.png)
@@ -14,7 +14,7 @@ Private photo duplicate finder for Windows 11 and Android, with Linux and macOS 
 
 | Piattaforma / Platform | Versione / Release | Download |
 |---|---|---|
-| Windows 11 x64 | 2.0.0 — stable | [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v2.0.0) |
+| Windows 11 x64 | 3.0.0 — stable | [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.0.0) |
 | Android 11+ | 1.0.0 — stable | [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/mobile-v1.0.0) · [SourceForge](https://sourceforge.net/projects/fotosfoltimento/files/Android-1.0.0/) |
 | Linux x64 and macOS Intel / Apple Silicon | 2.1.0 RC1 — preview | [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v2.1.0-rc.1) |
 
@@ -26,9 +26,9 @@ Official free release for Android 11 or later: exact SHA-256 and similar dHash d
 
 ## Linux e macOS / Linux and macOS
 
-La versione 2.1 introduce il supporto nativo Linux x64 e macOS Intel / Apple Silicon. Vedi [istruzioni e limiti multipiattaforma](MULTIPLATFORM.md). Il 21 dicembre 2026 i tre pacchetti pubblicati (Ubuntu 22.04 x64, macOS 15 Intel e Apple Silicon) hanno superato la verifica SHA-256, l'avvio grafico IT/EN, il self-test funzionale e 19 test di regressione ciascuno (57/57). [Rapporto GitHub Actions](https://github.com/petrus1982/FotoSfoltimento/actions/runs/50855518198). Il collaudo manuale approfondito rimane da completare; firma Developer ID e notarizzazione macOS sono in attesa. Gatekeeper ha respinto entrambe le build macOS nel controllo di distribuzione: non disattivarlo.
+I pacchetti anteprima 2.1 (ancora disponibili separatamente) introducono il supporto nativo Linux x64 e macOS Intel / Apple Silicon. Vedi [istruzioni e limiti multipiattaforma](MULTIPLATFORM.md). Il 21 dicembre 2026 i tre pacchetti pubblicati (Ubuntu 22.04 x64, macOS 15 Intel e Apple Silicon) hanno superato la verifica SHA-256, l'avvio grafico IT/EN, il self-test funzionale e 19 test di regressione ciascuno (57/57). [Rapporto GitHub Actions](https://github.com/petrus1982/FotoSfoltimento/actions/runs/50855518198). Il collaudo manuale approfondito rimane da completare; firma Developer ID e notarizzazione macOS sono in attesa. Gatekeeper ha respinto entrambe le build macOS nel controllo di distribuzione: non disattivarlo.
 
-Version 2.1 adds native Linux x64 and macOS Intel / Apple Silicon support. See [platform instructions and limitations](MULTIPLATFORM.md). On 21 December 2026 all three published packages (Ubuntu 22.04 x64, macOS 15 Intel and Apple Silicon) passed SHA-256 verification, IT/EN GUI startup, functional self-test and 19 regression tests each (57/57). [GitHub Actions report](https://github.com/petrus1982/FotoSfoltimento/actions/runs/50855518198). In-depth manual testing remains pending, as do macOS Developer ID signing and notarization. Gatekeeper rejected both Mac builds in the distribution assessment; do not disable it.
+The existing 2.1 preview packages (still available separately) add native Linux x64 and macOS Intel / Apple Silicon support. See [platform instructions and limitations](MULTIPLATFORM.md). On 21 December 2026 all three published packages (Ubuntu 22.04 x64, macOS 15 Intel and Apple Silicon) passed SHA-256 verification, IT/EN GUI startup, functional self-test and 19 regression tests each (57/57). [GitHub Actions report](https://github.com/petrus1982/FotoSfoltimento/actions/runs/50855518198). In-depth manual testing remains pending, as do macOS Developer ID signing and notarization. Gatekeeper rejected both Mac builds in the distribution assessment; do not disable it.
 
 ## Italiano — desktop
 
@@ -36,13 +36,13 @@ FotoSfoltimento individua copie esatte (SHA-256), potenziali somiglianze, versio
 
 ### Avvio
 
-- **Utenti finali:** scaricare la [release 2.0.0 Windows x64](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v2.0.0), estrarre lo ZIP e avviare `FotoSfoltimento.exe`. Python non è necessario. Il primo test manuale su Windows 11 eseguito personalmente dall'autore Pietro Morena ha dato esito positivo. La firma digitale è in attesa di approvazione.
+- **Utenti finali:** scaricare la [release 3.0.0 Windows x64](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.0.0), estrarre lo ZIP e avviare `FotoSfoltimento.exe`. Python non è necessario. L’autore Pietro Morena ha collaudato personalmente la beta 3.0.0-beta.1 su Windows 11 con esito positivo. La firma digitale è in attesa di approvazione.
 - **Avvio dai sorgenti:** installare Python 3.10+ con Tcl/Tk; estrarre il progetto ed eseguire `Avvia_FotoSfoltimento.bat`. Internet è richiesto solo per scaricare le dipendenze.
 - **Compilazione:** con Python 3.12 x64 su Windows 11, eseguire `Compila_Windows_x64.bat`. Il programma crea e verifica un eseguibile autonomo nella cartella `release`. In alternativa usare GitHub Actions (vedere sotto).
 
-All'avvio scegliere **Italiano** o **English** in alto a destra. La scelta è memorizzata. Selezionare la cartella, avviare la scansione, filtrare e confrontare. Fare sempre una copia di sicurezza e provare su poche immagini. La selezione massiva di confronti visivi può includere foto differenti: riesaminare prima di confermare. In quarantena nessun file viene cancellato definitivamente.
+In **Impostazioni** scegliere **Italiano** o **English** e il tema chiaro/scuro. La scelta è memorizzata. Selezionare la cartella, avviare la scansione, filtrare e confrontare. Fare sempre una copia di sicurezza e provare su poche immagini. La selezione massiva di confronti visivi può includere foto differenti: riesaminare prima di confermare. In quarantena nessun file viene cancellato definitivamente.
 
-### Aggiornamento dalla versione 1.1
+### Aggiornamento da una versione precedente
 
 Chiudere l'applicazione precedente. Sostituire i file del programma senza eliminare la cartella dei dati locali `%LOCALAPPDATA%\FotoSfoltimento` o le quarantene. Il database precedente rimane compatibile. Le preferenze di lingua e cartella sono locali.
 
@@ -52,19 +52,20 @@ FotoSfoltimento finds exact copies (SHA-256), potential visual matches, resized 
 
 ### Getting started
 
-- **End users:** download the [Windows x64 release 2.0.0](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v2.0.0), extract its ZIP and run `FotoSfoltimento.exe`. Python is not required. Initial manual testing on Windows 11 by the author, Pietro Morena, was successful. Digital signing is pending.
+- **End users:** download the [Windows x64 release 3.0.0](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.0.0), extract its ZIP and run `FotoSfoltimento.exe`. Python is not required. The author, Pietro Morena, successfully tested 3.0.0-beta.1 on Windows 11. Digital signing is pending.
 - **Run from source:** install Python 3.10+ with Tcl/Tk, extract the project and run `Avvia_FotoSfoltimento.bat`. The first run downloads required libraries.
 - **Build:** using Python 3.12 x64 on Windows 11, double-click `Compila_Windows_x64.bat`. The build script creates and verifies the standalone distribution in `release`. Alternatively, use GitHub Actions.
 
-Choose **English** or **Italiano** at the top right. Language is saved locally. Choose a folder, start scanning, then filter and compare results. Back up your archive and test a small folder first. Visual similarities can be different photographs; carefully review before bulk moves. Quarantined files can be restored.
+Choose **English** or **Italiano** and light/dark theme in **Settings**. Language is saved locally. Choose a folder, start scanning, then filter and compare results. Back up your archive and test a small folder first. Visual similarities can be different photographs; carefully review before bulk moves. Quarantined files can be restored.
 
-### Upgrading from 1.1
+### Upgrading from an earlier version
 
 Close the old application and replace the program files. Do not remove the data folder `%LOCALAPPDATA%\FotoSfoltimento` or quarantine folders. The previous database remains compatible.
 
 ## Documentation / Documentazione
 
-- [Manuale utente / User guide (PDF)](Manuale_User_Guide.pdf)
+- [Guida dashboard 3.0 / Dashboard 3.0 guide (IT/EN)](DASHBOARD_3.0.md)
+- [Manuale utente delle versioni precedenti / Earlier-version user guide (PDF)](Manuale_User_Guide.pdf)
 - [Technical documentation / Documentazione tecnica](TECHNICAL.md)
 - [Publishing guide / Guida alla pubblicazione](PUBLICATION.md)
 - [Project site / Pagina di presentazione](https://petrus1982.github.io/FotoSfoltimento/)
@@ -76,7 +77,7 @@ Close the old application and replace the program files. Do not remove the data 
 
 `python -m unittest discover -v` checks the engine, localization, bulk selection, cache, comparison and quarantine. `python FotoSfoltimento.py --self-test result.json` performs a non-interactive scan, move, restore and English CSV test. CI runs both source tests and the frozen application self-test before packaging.
 
-The supplied source was tested in Linux without a display. The Windows x64 release passed automated build tests and initial manual testing on Windows 11 by the author, Pietro Morena. This is not exhaustive testing; always back up important photo archives. The executable is not digitally signed yet. Visual matching is heuristic: not all crops or transformations can be detected; similar photos may be distinct. Very low-contrast images are excluded from visual comparison, but exact SHA-256 matching still works. HEIC/RAW support depends on installed decoders; animated/multipage images are compared using the first frame. OS/library diagnostics may retain their original language.
+The 3.0.0-beta.1 dashboard passed automated source and frozen Windows GUI tests and a successful manual Windows 11 test by the author, Pietro Morena. The stable Windows build is automatically tested again before publication. This is not exhaustive testing; always back up important photo archives. The executable is not digitally signed yet. Visual matching is heuristic: not all crops or transformations can be detected; similar photos may be distinct. Very low-contrast images are excluded from visual comparison, but exact SHA-256 matching still works. HEIC/RAW support depends on installed decoders; animated/multipage images are compared using the first frame. OS/library diagnostics may retain their original language.
 
 ## License / Licenza
 

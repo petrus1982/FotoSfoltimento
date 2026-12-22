@@ -133,7 +133,7 @@ class DashboardUI:
         except (OSError,tk.TclError):pass
         brandtext=ttk.Frame(brand,style='Side.TFrame');brandtext.pack(side='left')
         self.label(brandtext,'FotoSfoltimento','SideBrand.TLabel').pack(anchor='w')
-        self.label(brandtext,'3.0 · Beta','SideMuted.TLabel').pack(anchor='w')
+        self.label(brandtext,'3.0.0','SideMuted.TLabel').pack(anchor='w')
         self.label(side,'ARCHIVIO','SideMuted.TLabel').pack(anchor='w',padx=9,pady=(8,4))
         for key in NAV:
             if key=='history':self.label(side,'STRUMENTI','SideMuted.TLabel').pack(anchor='w',padx=9,pady=(26,4))
@@ -157,7 +157,7 @@ class DashboardUI:
         self.make_home(self.pages['home']);self.make_scan(self.pages['scan']);self.make_results(self.pages['results']);self.make_settings(self.pages['settings'])
         bottom=ttk.Frame(workspace,style='Card.TFrame',padding=(12,6));bottom.grid(row=2,column=0,sticky='ew');bottom.columnconfigure(0,weight=1)
         self.status_label=ttk.Label(bottom,textvariable=self.status,style='Status.TLabel',wraplength=760,justify='left');self.status_label.grid(row=0,column=0,sticky='w')
-        self.label(bottom,'3.0 · Beta','Status.TLabel').grid(row=0,column=1,sticky='e',padx=(8,0))
+        self.label(bottom,'3.0.0','Status.TLabel').grid(row=0,column=1,sticky='e',padx=(8,0))
         bottom.bind('<Configure>',lambda e:self.status_label.configure(wraplength=max(200,e.width-125)))
         self.apply_theme();self.navigate('home',initial=True);self.controls()
 

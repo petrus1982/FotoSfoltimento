@@ -38,7 +38,7 @@ def main():
     release=ROOT/'release'/f'FotoSfoltimento_{APP_VERSION}_Windows_x64'
     if release.exists(): shutil.rmtree(release)
     release.mkdir(parents=True)
-    for source in [exe,test,ROOT/'LICENSE',ROOT/'THIRD_PARTY_NOTICES.md',ROOT/'Manuale_User_Guide.pdf',ROOT/'README.md']:
+    for source in [exe,test,ROOT/'LICENSE',ROOT/'THIRD_PARTY_NOTICES.md',ROOT/'Manuale_User_Guide.pdf',ROOT/'README.md',ROOT/'DASHBOARD_3.0.md']:
         shutil.copy2(source,release/source.name)
     collect_notices(release/'third_party_licenses')
     (release/'SHA256SUMS.txt').write_text(hashlib.sha256(exe.read_bytes()).hexdigest()+'  FotoSfoltimento.exe\n',encoding='ascii')

@@ -1,0 +1,76 @@
+name: Publish official Windows 3.0.0
+on:
+  push:
+    branches: ['release/3.0.0']
+    paths: ['.github/workflows/publish-windows-3.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-windows-v3.0.0
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/release/3.0.0'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - run: python -m pip install -r requirements-build.txt
+      - run: python build_windows.py
+      - name: Test frozen dashboard in both languages and both themes
+        run: |
+          python -c "import subprocess; subprocess.run(['dist/FotoSfoltimento.exe','--gui-test','frozen-gui-result.json'],check=True,timeout=180)"
+          Get-Content frozen-gui-result.json
+      - name: Package verified reports and SHA-256
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          import zipfile, hashlib, json, struct
+          p=Path("release/FotoSfoltimento_3.0.0_Windows_x64.zip")
+          qa=Path("frozen-gui-result.json")
+          report=json.loads(qa.read_text())
+          assert report["passed"] and report["version"]=="3.0.0"
+          with zipfile.ZipFile(p, "a", compression=zipfile.ZIP_DEFLATED) as z:
+              z.write(qa,"gui-test.json")
+          with zipfile.ZipFile(p) as z:
+              assert z.testzip() is None
+              exe=z.read("FotoSfoltimento.exe")
+              assert exe[:2]==b"MZ"
+              pe=struct.unpack_from("<I",exe,0x3c)[0]
+              assert exe[pe:pe+4]==b"PE\x00\x00" and struct.unpack_from("<H",exe,pe+4)[0]==0x8664
+              assert json.loads(z.read("self-test.json"))=={"version":"3.0.0","passed":True}
+              assert "DASHBOARD_3.0.md" in z.namelist() and "LICENSE" in z.namelist()
+              expected=z.read("SHA256SUMS.txt").decode("ascii").split()[0]
+              assert hashlib.sha256(exe).hexdigest()==expected
+          digest=hashlib.sha256(p.read_bytes()).hexdigest()
+          p.with_name(p.name+".sha256").write_text(digest+"  "+p.name+"\n",encoding="ascii")
+          print("ZIP SHA256:",digest)
+          print("EXE SHA256:",expected)
+          print("ZIP bytes:",p.stat().st_size)
+          '@ | python -
+      - name: Publish official stable release after verification
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view v3.0.0 >/dev/null 2>&1; then
+            echo 'Release v3.0.0 already exists; refusing to overwrite.'
+            exit 1
+          fi
+          gh release create v3.0.0 \
+            release/FotoSfoltimento_3.0.0_Windows_x64.zip \
+            release/FotoSfoltimento_3.0.0_Windows_x64.zip.sha256 \
+            --target "$GITHUB_SHA" \
+            --title "FotoSfoltimento 3.0.0 - Windows x64" \
+            --notes-file RELEASE_NOTES_3.0.md --draft
+          gh release edit v3.0.0 --draft=false --latest
