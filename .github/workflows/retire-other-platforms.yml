@@ -1,0 +1,36 @@
+name: Restrict published distribution to Windows
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/retire-other-platforms.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  retire:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Withdraw only the old non-Windows releases as drafts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view v3.0.0 --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
+          for tag in v2.1.0-rc.1 mobile-v1.0.0; do
+            echo "Before $tag:"
+            gh release view "$tag" --json tagName,isDraft,assets --jq '{tagName,isDraft,assetCount:(.assets|length)}'
+            if [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = false ]; then
+              gh release edit "$tag" --draft=true --latest=false
+            fi
+            test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+            echo "Archived draft $tag:"
+            gh release view "$tag" --json tagName,isDraft,assets --jq '{tagName,isDraft,assetCount:(.assets|length)}'
+          done
+          gh release edit v3.0.0 --notes-file RELEASE_NOTES_3.0.md --latest
+          test "$(gh release view --json tagName --jq .tagName)" = v3.0.0

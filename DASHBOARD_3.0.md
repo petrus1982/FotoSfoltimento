@@ -2,7 +2,7 @@
 
 **Pietro Morena · MIT · Free and open source**
 
-Official Windows 11 x64 release. The author successfully tested the beta on Windows 11. No paid dependency or service is required; the executable is still unsigned. Linux/macOS 2.1 previews and Android 1.0 remain available separately.
+Official Windows 11 x64 release. The author successfully tested the beta on Windows 11. No paid dependency or service is required; the executable is still unsigned. Active distribution and maintenance are Windows 11 x64 only.
 
 ## Italiano
 
@@ -18,7 +18,7 @@ Avvio dal sorgente (Python 3.12 + Tkinter già disponibile):
     python -m pip install -r requirements.txt
     python FotoSfoltimento.py
 
-Test: `python -m unittest discover -v`; `python FotoSfoltimento.py --self-test result.json`. Con un display (Linux: xvfb-run), `python FotoSfoltimento.py --gui-test gui-result.json` usa solo un archivio temporaneo sintetico. La beta è stata collaudata personalmente dall’autore su Windows 11 con esito positivo il 22 dicembre 2026. La build stabile ripete i test automatici, incluso il test grafico IT/EN. Il manuale PDF delle versioni precedenti descrive il motore e le operazioni; per la nuova interfaccia fare riferimento a questa guida.
+Test: `python -m unittest discover -v`; `python FotoSfoltimento.py --self-test result.json`. Su Windows, `python FotoSfoltimento.py --gui-test gui-result.json` usa solo un archivio temporaneo sintetico. La beta è stata collaudata personalmente dall’autore su Windows 11 con esito positivo il 22 dicembre 2026. La build stabile ripete i test automatici, incluso il test grafico IT/EN. Il manuale PDF delle versioni precedenti descrive il motore e le operazioni; per la nuova interfaccia fare riferimento a questa guida.
 
 ## English
 

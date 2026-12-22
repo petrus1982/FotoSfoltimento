@@ -6,7 +6,7 @@
 
 **Pietro Morena • 2026 • MIT • Italiano / English**
 
-Private photo duplicate finder for Windows 11 and Android, with Linux and macOS preview builds / Ricerca privata dei duplicati fotografici per Windows 11 e Android, con anteprime Linux e macOS.
+Private photo duplicate finder for Windows 11 x64 / Ricerca privata dei duplicati fotografici per Windows 11 a 64 bit.
 
 **[Sito ufficiale / Official website](https://petrus1982.github.io/FotoSfoltimento/)** · [Supporto / Support](https://github.com/petrus1982/FotoSfoltimento/issues)
 
@@ -15,20 +15,8 @@ Private photo duplicate finder for Windows 11 and Android, with Linux and macOS 
 | Piattaforma / Platform | Versione / Release | Download |
 |---|---|---|
 | Windows 11 x64 | 3.0.0 — stable | [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.0.0) |
-| Android 11+ | 1.0.0 — stable | [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/mobile-v1.0.0) · [SourceForge](https://sourceforge.net/projects/fotosfoltimento/files/Android-1.0.0/) |
-| Linux x64 and macOS Intel / Apple Silicon | 2.1.0 RC1 — preview | [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v2.1.0-rc.1) |
 
-## Android — FotoSfoltimento Mobile 1.0.0
-
-Versione ufficiale gratuita per Android 11 o successivo: copie esatte (SHA-256), somiglianze (dHash), confronto, selezione multipla, cestino di sistema e ripristino finché disponibile. Interfaccia IT/EN; nessuna pubblicità, account, tracciamento o permesso Internet. L’APK 1.0.0 è stato collaudato con esito positivo dall’autore su smartphone. [Scarica APK](https://github.com/petrus1982/FotoSfoltimento/releases/download/mobile-v1.0.0/FotoSfoltimento_Mobile_1.0.0.apk) e [checksum SHA-256](https://github.com/petrus1982/FotoSfoltimento/releases/download/mobile-v1.0.0/FotoSfoltimento_Mobile_1.0.0.apk.sha256); sorgenti e istruzioni in [mobile/](mobile/). Verificare il checksum prima dell’installazione, fare un backup e considerare che Android può svuotare automaticamente il cestino. Non ancora su Google Play o F-Droid.
-
-Official free release for Android 11 or later: exact SHA-256 and similar dHash detection, comparison, bulk selection, system trash and restore while available. No ads, accounts, tracking or Internet permission. The author successfully tested the 1.0.0 APK on a physical smartphone. [Download APK](https://github.com/petrus1982/FotoSfoltimento/releases/download/mobile-v1.0.0/FotoSfoltimento_Mobile_1.0.0.apk) and [SHA-256 checksum](https://github.com/petrus1982/FotoSfoltimento/releases/download/mobile-v1.0.0/FotoSfoltimento_Mobile_1.0.0.apk.sha256); source and build instructions in [mobile/](mobile/). Verify the checksum before installing and keep a backup; Android may automatically empty its trash. Not yet on Google Play or F-Droid.
-
-## Linux e macOS / Linux and macOS
-
-I pacchetti anteprima 2.1 (ancora disponibili separatamente) introducono il supporto nativo Linux x64 e macOS Intel / Apple Silicon. Vedi [istruzioni e limiti multipiattaforma](MULTIPLATFORM.md). Il 21 dicembre 2026 i tre pacchetti pubblicati (Ubuntu 22.04 x64, macOS 15 Intel e Apple Silicon) hanno superato la verifica SHA-256, l'avvio grafico IT/EN, il self-test funzionale e 19 test di regressione ciascuno (57/57). [Rapporto GitHub Actions](https://github.com/petrus1982/FotoSfoltimento/actions/runs/50855518198). Il collaudo manuale approfondito rimane da completare; firma Developer ID e notarizzazione macOS sono in attesa. Gatekeeper ha respinto entrambe le build macOS nel controllo di distribuzione: non disattivarlo.
-
-The existing 2.1 preview packages (still available separately) add native Linux x64 and macOS Intel / Apple Silicon support. See [platform instructions and limitations](MULTIPLATFORM.md). On 21 December 2026 all three published packages (Ubuntu 22.04 x64, macOS 15 Intel and Apple Silicon) passed SHA-256 verification, IT/EN GUI startup, functional self-test and 19 regression tests each (57/57). [GitHub Actions report](https://github.com/petrus1982/FotoSfoltimento/actions/runs/50855518198). In-depth manual testing remains pending, as do macOS Developer ID signing and notarization. Gatekeeper rejected both Mac builds in the distribution assessment; do not disable it.
+**Distribuzione attiva solo Windows 11 x64.** / **Active distribution for Windows 11 x64 only.**
 
 ## Italiano — desktop
 

@@ -10,7 +10,7 @@ L'autore Pietro Morena ha testato personalmente la beta 3.0.0-beta.1 su Windows 
 
 **Download:** estrarre tutto lo ZIP e avviare FotoSfoltimento.exe. Non serve Python né installazione. Consultare DASHBOARD_3.0.md per la nuova interfaccia; il PDF storico riguarda le versioni precedenti. Verificare il checksum SHA-256. L'eseguibile è ancora privo di firma digitale; non disabilitare le protezioni di Windows. Fare un backup prima di agire su archivi importanti: le somiglianze non sono duplicati certi. Chiudere la versione precedente prima di aggiornare e non eliminare i dati locali o le quarantene.
 
-Le release Linux/macOS 2.1.0 RC1 e Android 1.0.0 rimangono disponibili separatamente.
+La distribuzione attiva di FotoSfoltimento è ora concentrata esclusivamente su Windows 11 x64. Il pacchetto 3.0.0 rimane invariato.
 
 ## English
 
@@ -20,4 +20,4 @@ Pietro Morena personally tested 3.0.0-beta.1 on Windows 11 successfully on 22 De
 
 **Download:** extract the ZIP and run FotoSfoltimento.exe; no Python or installation is required. See DASHBOARD_3.0.md for the new interface; the historical PDF explains the older versions. Verify SHA-256. The executable remains unsigned; do not disable Windows security. Back up important photo archives and review potential visual matches. Close any previous version before upgrading; retain local data and quarantine folders.
 
-Linux/macOS 2.1.0 RC1 previews and Android 1.0.0 remain available separately.
+Active distribution now focuses exclusively on Windows 11 x64. The 3.0.0 package is unchanged.
