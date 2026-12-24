@@ -1,0 +1,29 @@
+name: Remove retired build artifacts
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cleanup-retired-artifacts.yml']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and delete only identified retired build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GH_REPO" = "petrus1982/FotoSfoltimento"
+          for pair in '17381636494:FotoSfoltimento_2.1.0_macOS_x64' '17381453270:FotoSfoltimento_2.1.0_macOS_arm64' '17381232635:FotoSfoltimento_2.1.0_Linux_x64' '17374985965:FotoSfoltimento_2.1.0_macOS_x64' '17374691823:FotoSfoltimento_2.1.0_macOS_arm64' '17374217765:FotoSfoltimento_2.1.0_Linux_x64'; do
+            id="${pair%:*}"; name="${pair#*:}"
+            test "$(gh api "repos/$GH_REPO/actions/artifacts/$id" --jq .name)" = "$name"
+          done
+          for id in 17381636494 17381453270 17381232635 17374985965 17374691823 17374217765; do
+            gh api --method DELETE "repos/$GH_REPO/actions/artifacts/$id"
+          done
+          echo "Six retired build artifacts removed."
