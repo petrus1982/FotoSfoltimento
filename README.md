@@ -8,6 +8,8 @@
 
 Private photo duplicate finder for Windows 11 x64 / Ricerca privata dei duplicati fotografici per Windows 11 a 64 bit.
 
+**[Pietro Morena Software — Portale ufficiale / Official portal](https://petrus1982.github.io/)** · [Pagina di FotoSfoltimento](https://petrus1982.github.io/progetti/fotosfoltimento/) · [English project page](https://petrus1982.github.io/en/projects/fotosfoltimento/)
+
 **[Sito ufficiale / Official website](https://petrus1982.github.io/FotoSfoltimento/)** · [Supporto / Support](https://github.com/petrus1982/FotoSfoltimento/issues)
 
 [![Latest release](https://img.shields.io/github/v/release/petrus1982/FotoSfoltimento?label=release)](https://github.com/petrus1982/FotoSfoltimento/releases/latest) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/petrus1982/FotoSfoltimento/blob/main/LICENSE) [![Windows desktop QA](https://github.com/petrus1982/FotoSfoltimento/actions/workflows/dashboard-3-test.yml/badge.svg?branch=main)](https://github.com/petrus1982/FotoSfoltimento/actions/workflows/dashboard-3-test.yml) [![GitHub stars](https://img.shields.io/github/stars/petrus1982/FotoSfoltimento?label=GitHub%20stars)](https://github.com/petrus1982/FotoSfoltimento/stargazers) [![Windows 3.0.0 ZIP downloads](https://img.shields.io/github/downloads/petrus1982/FotoSfoltimento/v3.0.0/FotoSfoltimento_3.0.0_Windows_x64.zip?label=3.0.0%20ZIP%20downloads)](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.0.0)
