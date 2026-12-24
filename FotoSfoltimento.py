@@ -11,7 +11,7 @@ from platform_support import data_directory, open_directory, APP_VERSION
 from dashboard_ui import DashboardUI, fmt_int, fmt_bytes, filter_rows
 
 BASE=data_directory()
-UI_FONT='Segoe UI' if sys.platform=='win32' else ('Helvetica' if sys.platform=='darwin' else 'DejaVu Sans')
+UI_FONT='Segoe UI'
 BASE.mkdir(parents=True,exist_ok=True)
 BG='#f4f6f9'; DARK='#17324d'; ACCENT='#176d75'; MUTED='#637284'
 FILTERS={'Tutti i confronti':'all','Duplicati esatti':'exact','Somiglianze visive':'visual','Possibili ritagli':'crop','Non leggibili / note':'error','Quarantena':'moves'}

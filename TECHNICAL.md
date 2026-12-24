@@ -21,8 +21,7 @@ Batch planning processes exact matches before visual/crop matches, deduplicates 
 UI strings and report headers are localized with `i18n.tr`. Raw OS/Pillow errors may appear in their original language. Changing language rebuilds the interface when idle and retains preference and archive path; transient selections are reset. The database field values and quarantine name are intentionally stable across languages/versions.
 
 ## Test matrix / Collaudo
-- Linux source: unit tests, synthetic 30,000-selection planning, exact, visual, crop, corrupt, stop/resume, safe move/restore, collision and changed-file protections, English CSV and dynamic UI text translations.
-- Windows release: workflow is prepared but not executed here. It builds with 64-bit Python 3.12 and PyInstaller, validates PE signature, invokes executable noninteractive self-test, records hash and supplies runtime license files. Manual Windows GUI test still required.
+- Windows release: CI builds with 64-bit Python 3.12 and PyInstaller, validates the PE signature, invokes the executable self-test, records the hash and supplies runtime license files. See the release notes for verified results.
 - Before a public release: test actual Windows GUI in both languages; select an archive with a small copy of test photos, scan/pause/resume, preview, move and restore, export CSV, confirm zero unwanted changes. Test an archive of real size for timing/memory; synthetic tests do not establish full-scale runtime performance. Check licenses of bundled runtime DLLs and unsigned-code warnings. Do not advertise a binary before tests pass.
 
 ## Contributions / Contributi

@@ -1,4 +1,4 @@
-name: Restrict published distribution to Windows
+name: Finalize retired distribution cleanup
 on:
   push:
     branches: [main]
@@ -14,23 +14,45 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - name: Withdraw only the old non-Windows releases as drafts
+      - name: Remove only explicitly approved retired distribution
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+        shell: bash
         run: |
           set -euo pipefail
-          test "$(gh release view v3.0.0 --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
-          for tag in v2.1.0-rc.1 mobile-v1.0.0; do
-            echo "Before $tag:"
-            gh release view "$tag" --json tagName,isDraft,assets --jq '{tagName,isDraft,assetCount:(.assets|length)}'
-            if [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = false ]; then
-              gh release edit "$tag" --draft=true --latest=false
-            fi
-            test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
-            echo "Archived draft $tag:"
-            gh release view "$tag" --json tagName,isDraft,assets --jq '{tagName,isDraft,assetCount:(.assets|length)}'
+          test "$GH_REPO" = "petrus1982/FotoSfoltimento"
+          # Verify the active Windows releases and keep their exact assets.
+          snapshot_windows() {
+            for id in 493249933 490077144; do
+              gh api "repos/$GH_REPO/releases/$id" --jq '{id,tag_name,draft,assets:[.assets[]|{id,name,size,digest}]}'
+            done
+          }
+          snapshot_windows > before.json
+          test "$(gh api "repos/$GH_REPO/releases/493249933" --jq '.tag_name + ":" + (.draft|tostring)')" = "v3.0.0:false"
+          test "$(gh api "repos/$GH_REPO/releases/490077144" --jq '.tag_name + ":" + (.draft|tostring)')" = "v2.0.0:false"
+          # Require that all removed branches and the removed tag are reachable
+          # from the current main history; no history rewriting.
+          for sha in 66fb29779cfe604381a2e7acb2de91c98f035f04 68651fcd4a2692804feccfe84b567df8e4e139ca 9b3109414825a2250f3e2dc2f5f265e76b994d19 6aac2b490cf5588cbfcbcc871bc73a5282d3267e; do
+            git merge-base --is-ancestor "$sha" HEAD
           done
-          gh release edit v3.0.0 --notes-file RELEASE_NOTES_3.0.md --latest
-          test "$(gh release view --json tagName --jq .tagName)" = v3.0.0
+          test "$(gh api "repos/$GH_REPO/releases/490173641" --jq '.tag_name + ":" + (.draft|tostring)')" = "v2.1.0-rc.1:true"
+          gh api "repos/$GH_REPO/releases/490173641" --jq '.assets[].id' | sort -n > actual-assets.txt
+          printf '%s\n' 911414258 911414259 911414262 911414265 911414267 911414314 > expected-assets.txt
+          diff -u expected-assets.txt actual-assets.txt
+          # Verify exact branch heads before any deletion.
+          for pair in 'archive/multiplatform-2026-12-22:66fb29779cfe604381a2e7acb2de91c98f035f04' 'docs/rc1-qa-release-notes:68651fcd4a2692804feccfe84b567df8e4e139ca' 'qa/release-2.1.0-unix:9b3109414825a2250f3e2dc2f5f265e76b994d19'; do
+            branch="${pair%:*}"; sha="${pair##*:}"
+            test "$(git rev-parse "refs/remotes/origin/$branch")" = "$sha"
+          done
+          test "$(git rev-parse 'refs/tags/v2.1.0-rc.1^{}')" = 6aac2b490cf5588cbfcbcc871bc73a5282d3267e
+          gh api --method DELETE "repos/$GH_REPO/releases/490173641"
+          gh api --method DELETE "repos/$GH_REPO/git/refs/tags/v2.1.0-rc.1"
+          for branch in archive/multiplatform-2026-12-22 docs/rc1-qa-release-notes qa/release-2.1.0-unix; do
+            gh api --method DELETE "repos/$GH_REPO/git/refs/heads/$branch"
+          done
+          snapshot_windows > after.json
+          diff -u before.json after.json
+          echo "Retired release, tag and branches removed; Windows release assets unchanged."

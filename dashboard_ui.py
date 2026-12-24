@@ -9,7 +9,7 @@ from PIL import Image, ImageOps, ImageTk
 from i18n import tr
 import i18n
 
-UI_FONT = 'Segoe UI' if sys.platform == 'win32' else ('Helvetica' if sys.platform == 'darwin' else 'DejaVu Sans')
+UI_FONT = 'Segoe UI'
 THEMES = {
     'light': dict(bg='#f4f7fa', card='#ffffff', alt='#f7f9fc', line='#dce4ec',
                   text='#183247', muted='#607487', accent='#176c9f', accent_soft='#e4f1fb',
@@ -288,7 +288,7 @@ class DashboardUI:
         scroll=ttk.Scrollbar(self.tree_frame,orient='vertical',command=self.tree.yview);scroll.pack(side='right',fill='y');self.tree.configure(yscrollcommand=scroll.set)
         sx=ttk.Scrollbar(self.tree_frame,orient='horizontal',command=self.tree.xview);sx.pack(side='bottom',fill='x');self.tree.configure(xscrollcommand=sx.set)
         self.tree.pack(fill='both',expand=True);self.tree.bind('<<TreeviewSelect>>',self.selected)
-        for binding in ('<Control-a>','<Control-A>')+(('<Command-a>','<Command-A>') if sys.platform=='darwin' else ()):
+        for binding in ('<Control-a>','<Control-A>'):
             self.tree.bind(binding,self.select_all)
         self.gallery_frame=ttk.Frame(self.listpane,style='Card.TFrame')
         self.gallery_canvas=tk.Canvas(self.gallery_frame,highlightthickness=0,borderwidth=0,bg=self.colors['card'])
