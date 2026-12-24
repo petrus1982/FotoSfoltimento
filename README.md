@@ -10,6 +10,8 @@ Private photo duplicate finder for Windows 11 x64 / Ricerca privata dei duplicat
 
 **[Sito ufficiale / Official website](https://petrus1982.github.io/FotoSfoltimento/)** · [Supporto / Support](https://github.com/petrus1982/FotoSfoltimento/issues)
 
+[![Latest release](https://img.shields.io/github/v/release/petrus1982/FotoSfoltimento?label=release)](https://github.com/petrus1982/FotoSfoltimento/releases/latest) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/petrus1982/FotoSfoltimento/blob/main/LICENSE) [![Windows desktop QA](https://github.com/petrus1982/FotoSfoltimento/actions/workflows/dashboard-3-test.yml/badge.svg?branch=main)](https://github.com/petrus1982/FotoSfoltimento/actions/workflows/dashboard-3-test.yml) [![GitHub stars](https://img.shields.io/github/stars/petrus1982/FotoSfoltimento?label=GitHub%20stars)](https://github.com/petrus1982/FotoSfoltimento/stargazers) [![Windows 3.0.0 ZIP downloads](https://img.shields.io/github/downloads/petrus1982/FotoSfoltimento/v3.0.0/FotoSfoltimento_3.0.0_Windows_x64.zip?label=3.0.0%20ZIP%20downloads)](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.0.0)
+
 ## Download / Download
 
 | Piattaforma / Platform | Versione / Release | Download |
@@ -49,6 +51,17 @@ Choose **English** or **Italiano** and light/dark theme in **Settings**. Languag
 ### Upgrading from an earlier version
 
 Close the old application and replace the program files. Do not remove the data folder `%LOCALAPPDATA%\FotoSfoltimento` or quarantine folders. The previous database remains compatible.
+
+## Comunità / Community
+
+**Ti è utile FotoSfoltimento? / Find FotoSfoltimento useful?** Una stella su [GitHub](https://github.com/petrus1982/FotoSfoltimento) è un modo facoltativo per sostenere il progetto. / A star on [GitHub](https://github.com/petrus1982/FotoSfoltimento) is an optional way to support the project.
+
+Cerchiamo utenti Windows 11 x64 che vogliano provare la versione stabile e, quando disponibili, le future beta. Condividi un riscontro sincero, anche critico, senza inviare foto personali o informazioni sensibili. / We welcome Windows 11 x64 users who want to test the stable version and future betas when available. Share honest feedback, including problems, without uploading personal photos or sensitive information.
+
+- [Partecipa ai test / Join testing](https://github.com/petrus1982/FotoSfoltimento/issues/new?template=test-feedback.md)
+- [Segnala un problema / Report a bug](https://github.com/petrus1982/FotoSfoltimento/issues/new?template=bug-report.md)
+- [Proponi una funzionalità / Suggest a feature](https://github.com/petrus1982/FotoSfoltimento/issues/new?template=feature-request.md)
+- [Contribuire / Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Regole della comunità / Community guidelines](CODE_OF_CONDUCT.md)
 
 ## Documentation / Documentazione
 
