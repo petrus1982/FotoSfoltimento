@@ -3,6 +3,7 @@
 import csv, hashlib, json, os, sqlite3, uuid, traceback
 from pathlib import Path
 from collections import defaultdict
+from itertools import groupby
 from datetime import datetime
 from PIL import Image, ImageOps, ImageStat
 from i18n import tr
@@ -44,8 +45,8 @@ def feature(im):
     rgb=ImageStat.Stat(im.resize((16,16)).convert('RGB')).mean
     return [d,ah,[round(x) for x in rgb],round(ImageStat.Stat(gray.resize((32,32))).stddev[0],1)]
 
-def describe(path,check,include_metrics=False):
-    sha=signature(path,check)
+def describe(path,check,include_metrics=False,known_sha=None):
+    sha=signature(path,check) if known_sha is None else known_sha
     try:
         with Image.open(path) as src:
             fmt=src.format; frames=getattr(src,'n_frames',1)
@@ -119,19 +120,27 @@ def candidate_ids(index,h,threshold):
 
 def build_pairs(c,check,progress,threshold,crops):
     c.execute('DELETE FROM pairs'); c.commit()
-    rows=c.execute('SELECT * FROM files ORDER BY path').fetchall()
-    groups=defaultdict(list)
-    for r in rows:
-        if r['sha']: groups[r['sha']].append(r)
-    unique=[]; data=[]; exact=0
-    metrics={r['path']:json.loads(r['metrics']) for r in c.execute('SELECT path,metrics FROM quality_metrics')}
-    for members in groups.values():
-        check(); members.sort(key=quality,reverse=True); keeper=members[0]
-        for other in members[1:]:
-            c.execute('INSERT INTO pairs VALUES(?,?,?,?,?)',(keeper['path'],other['path'],'exact',0,'SHA-256 identico')); exact+=1
-        if keeper['features']:
-            unique.append(keeper); data.append(json.loads(keeper['features']))
-    c.commit()
+    # Stream narrow rows grouped by hash. Keep decoded features/quality in memory
+    # only for representatives of distinct byte streams. Preserve the prior
+    # representative order (lexical earliest member) for deterministic matches.
+    unique_groups=[];exact=0;metrics={}
+    cur=c.execute("SELECT path,sha,w,h,size FROM files WHERE sha<>'' ORDER BY sha,path")
+    for sha,members_iter in groupby(cur,key=lambda r:r['sha']):
+        members=[]
+        for row in members_iter:
+            if len(members)%256==0:check()
+            members.append(row)
+        check();keeper=max(members,key=quality)
+        for i,other in enumerate(members):
+            if i%256==0:check()
+            if other['path']==keeper['path']:continue
+            c.execute('INSERT INTO pairs VALUES(?,?,?,?,?)',(keeper['path'],other['path'],'exact',0,'SHA-256 identico'));exact+=1
+        row=c.execute('SELECT f.*,q.metrics FROM files f LEFT JOIN quality_metrics q ON f.path=q.path WHERE f.path=?',(keeper['path'],)).fetchone()
+        if row['features']:
+            unique_groups.append((members[0]['path'],row,json.loads(row['features'])))
+            if row['metrics']:metrics[row['path']]=json.loads(row['metrics'])
+    cur.close();c.commit()
+    unique_groups.sort(key=lambda item:item[0]);unique=[x[1] for x in unique_groups];data=[x[2] for x in unique_groups];del unique_groups
     index=[defaultdict(list) for _ in range(4)]
     for i,fs in enumerate(data):
         if fs[0][3]>=3:
@@ -183,7 +192,14 @@ def scan(root,db,check,progress,threshold=5,crops=True,force=False):
                     c.execute('UPDATE files SET seen=? WHERE path=?',(seen,path)); cached+=1
                     if not old['features']: invalid+=1
                 else:
-                    sha,w,h,fmt,features,note,metrics=describe(p,check,include_metrics=True)
+                    sha=signature(p,check)
+                    # Even when paths differ, identical SHA-256 means identical bytes.
+                    # Reuse only successful, current-version features; keep force semantics
+                    # by reusing only entries seen in this very scan when force=True.
+                    cached_hash=c.execute("SELECT f.w,f.h,f.fmt,f.features,f.note,q.metrics FROM files f JOIN quality_metrics q ON f.path=q.path WHERE f.sha=? AND f.version=? AND f.features<>'' AND (?=0 OR f.seen=?) LIMIT 1",(sha,VERSION,int(force),seen)).fetchone()
+                    if cached_hash:
+                        w,h,fmt,features,note,metrics=cached_hash['w'],cached_hash['h'],cached_hash['fmt'],cached_hash['features'],cached_hash['note'],json.loads(cached_hash['metrics'])
+                    else:sha,w,h,fmt,features,note,metrics=describe(p,check,include_metrics=True,known_sha=sha)
                     after=p.stat()
                     if (after.st_size,after.st_mtime_ns)!=(st.st_size,st.st_mtime_ns): raise OSError('File modificato durante la scansione; riprovare')
                     c.execute('INSERT OR REPLACE INTO files VALUES(?,?,?,?,?,?,?,?,?,?,?)',(path,st.st_size,st.st_mtime_ns,sha,w,h,fmt,features,note,seen,VERSION))

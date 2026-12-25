@@ -36,6 +36,17 @@ class DashboardTests(unittest.TestCase):
             dest=quarantine(self.root,c,src,kind,keep);self.assertFalse(Path(src).exists());self.assertEqual(signature(dest),self.hashes[Path(src)])
             mid=c.execute('SELECT id FROM moves').fetchone()[0];restore(self.root,c,mid);self.assertTrue(Path(src).is_file());self.assertEqual(plan_bulk([dict(a=str(self.paths[2]),b='',kind='quality')])[0],[])
         finally:c.close()
+    def test_exact_hash_decode_reuse(self):
+        from motore import describe
+        with patch('motore.describe',wraps=describe) as decode:
+            self.assertEqual(self.scan()[0],4)
+            self.assertEqual(decode.call_count,3)
+            decode.reset_mock()
+            self.assertEqual(scan(self.root,self.db,lambda:None,lambda *a:None,crops=False,force=True)[1],0)
+            self.assertEqual(decode.call_count,3)
+        c=dbopen(self.db)
+        try:self.assertEqual(len(list(pair_rows(c,'exact'))),1)
+        finally:c.close()
     def test_old_cache_migration(self):
         self.scan();c=dbopen(self.db);c.execute('UPDATE files SET version=1');c.execute('DELETE FROM quality_metrics');c.commit();c.close();self.assertEqual(self.scan()[1],0)
         c=dbopen(self.db);self.assertEqual(c.execute('SELECT count(*) FROM quality_metrics').fetchone()[0],4);c.close()
@@ -49,7 +60,7 @@ class DashboardTests(unittest.TestCase):
     def test_recommendation_is_advisory(self):
         a=dict(path='a',w=90,h=90,size=30);b=dict(path='b',w=90,h=90,size=40);self.assertGreater(recommendation_key(a,{'b':{'flags':['dark']}}),recommendation_key(b,{'b':{'flags':['dark']}}))
     def test_bilingual(self):
-        set_language('en');self.assertEqual(tr('Confronto scorrevole…'),'Wipe comparison…');self.assertEqual(tr('Possibile sfocatura'),'Possible blur');set_language('it');self.assertEqual(set(THEMES),{'light','dark'})
+        set_language('en');self.assertEqual(tr('Confronto scorrevole…'),'Wipe comparison…');self.assertEqual(tr('Possibile sfocatura'),'Possible blur');self.assertEqual(tr('Trascina cartelle o fotografie qui'),'Drop folders or photos here');set_language('it');self.assertEqual(set(THEMES),{'light','dark'})
     def test_update_mock(self):
         class R:
             def __enter__(self):return self
@@ -62,11 +73,24 @@ class DashboardTests(unittest.TestCase):
 class DashboardWindowsGUI(unittest.TestCase):
     def test_dashboard_window(self):
         with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{'LOCALAPPDATA':d}):
-            from FotoSfoltimento import App,BASE
-            root=Path(d).resolve()/'photos';fixture(root);db=cache_path(root,BASE);scan(root,db,lambda:None,lambda *a:None,crops=False)
-            app=App()
-            try:
-                app.update();app.set_root(root);self.assertEqual(app.db,db);app.navigate('results');app.update();self.assertEqual(app.summary['exact'].get(),'1');app.apply_theme('dark');self.assertEqual(app.appearance,'dark');app.apply_theme('light');self.assertEqual(app.appearance,'light')
-                iid=app.tree.get_children()[0];app.tree.selection_set(iid);app.tree.focus(iid);app.selected();app.update();self.assertTrue(all(x is not None for x in app.preview_images));self.assertEqual(str(app.preview),str(app.panes.panes()[0]));app.select_all();self.assertGreater(len(app.selected_indices),0);app.select_none();self.assertFalse(app.selected_indices)
-            finally:app.destroy()
+            from FotoSfoltimento import App
+            with patch('FotoSfoltimento.BASE',Path(d)):
+                root=Path(d).resolve()/'photos';fixture(root);db=cache_path(root,Path(d));scan(root,db,lambda:None,lambda *a:None,crops=False)
+                app=App()
+                try:
+                    app.update();app.set_root(root);self.assertEqual(app.db,db);app.navigate('results');app.update();self.assertEqual(app.summary['exact'].get(),'1');app.apply_theme('dark');self.assertEqual(app.appearance,'dark');app.apply_theme('light');self.assertEqual(app.appearance,'light')
+                    iid=app.tree.get_children()[0];app.tree.selection_set(iid);app.tree.focus(iid);app.selected();app.update();self.assertTrue(all(x is not None for x in app.preview_images));self.assertEqual(str(app.preview),str(app.panes.panes()[0]));app.select_all();self.assertGreater(len(app.selected_indices),0);app.select_none();self.assertFalse(app.selected_indices)
+                finally:app.destroy()
+    def test_scaled_english_window(self):
+        with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{'LOCALAPPDATA':d}):
+            from FotoSfoltimento import App
+            with patch('FotoSfoltimento.BASE',Path(d)):
+                (Path(d)/'preferenze.json').write_text(json.dumps({'ui_scale':150,'theme':'dark','language':'en'}),encoding='utf-8')
+                app=App()
+                try:
+                    app.update();self.assertEqual(app.ui_scale,150);self.assertEqual(app.appearance,'dark')
+                    self.assertTrue(app.file_drop.active);self.assertEqual(app.drop_hint.cget('text'),'Drop folders or photos here')
+                    self.assertTrue(app.bind('<F6>'));self.assertTrue(app.bind('<Control-l>'))
+                    app.navigate('settings');app.update();self.assertTrue(app.scale_box.winfo_ismapped())
+                finally:app.destroy();set_language('it')
 if __name__=='__main__':unittest.main()

@@ -103,6 +103,10 @@ PATTERNS = [
     (r"Ritaglio centrale (\d+)%; dHash (\d+)/64; confronto da verificare",r"Centered crop \1%; dHash \2/64; review required"),
 ]
 
+EN.update({'Trascina cartelle o fotografie qui': 'Drop folders or photos here', 'Scegli cartella (Ctrl+O)': 'Choose folder (Ctrl+O)', 'Attendi il completamento dell’operazione prima di trascinare file.': 'Wait for the current operation to finish before dropping files.', 'Trascina cartelle o fotografie esistenti.': 'Drop existing folders or photos.', 'Aggiungere le cartelle che contengono le fotografie trascinate? Nessuna scansione verrà avviata automaticamente.': 'Add the folders containing the dropped photos? No scan will start automatically.', 'Archivi aggiunti. Avvia la scansione quando desideri.': 'Archives added. Start scanning when ready.', 'Scala salvata. Riavvia il programma per applicarla.': 'Scale saved. Restart the application to apply it.', 'Scala interfaccia (al riavvio)': 'Interface scale (next startup)'})
+
+EN.update({'Scala adattata allo spazio disponibile sullo schermo.': 'Scale adjusted to fit the available screen space.', 'Su Windows trascina cartelle o foto nella finestra. Per le foto viene chiesta conferma della cartella; la scansione non parte automaticamente.': 'On Windows, drop folders or photos into the window. Photo parent folders require confirmation; scanning does not start automatically.', 'Scala interfaccia: dal 100% al 200%, adattata alla dimensione dello schermo al riavvio.': 'Interface scale: 100% to 200%, adjusted to screen size on restart.', 'Scorciatoie: Ctrl+O (cartella), Ctrl+Maiusc+O (aggiungi archivio), Ctrl+L (ricerca), Ctrl+A (risultati), Ctrl+PagSu/PagGiù (pagine), F6/Maiusc+F6 (focus), F5 (aggiorna), F1 (guida).': 'Shortcuts: Ctrl+O (folder), Ctrl+Shift+O (add archive), Ctrl+L (search), Ctrl+A (results), Ctrl+PageUp/PageDown (pages), F6/Shift+F6 (focus), F5 (refresh), F1 (help).'})
+
 def tr(s):
     if LANG != "en" or not isinstance(s,str): return s
     if s in EN: return EN[s]

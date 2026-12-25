@@ -8,6 +8,7 @@ from motore import *
 from i18n import tr, set_language, system_language
 import i18n
 from platform_support import data_directory, open_directory, APP_VERSION
+from desktop_tools import WindowsFileDrop, dropped_archives, prepare_dpi, setup_window, scaled, valid_scale, cycle_focus, SCALES
 from dashboard_ui import DashboardUI, fmt_int, fmt_bytes, filter_rows
 from photo_tools import QUALITY_LABELS, normalize_roots, similarity_groups, export_pdf
 
@@ -29,16 +30,20 @@ def resource(name):
 
 class App(DashboardUI, tk.Tk):
     def __init__(self):
-        super().__init__()
+        prepare_dpi();super().__init__()
         self.preferences=load_preferences()
         set_language(self.preferences.get('language',system_language()))
         self.restart_language=False
         self.filters={tr(label):key for label,key in FILTERS.items()}
-        self.title(tr('FotoSfoltimento 3.1 • Archivio fotografico')); self.geometry(f'{min(1440,self.winfo_screenwidth()-35)}x{min(900,self.winfo_screenheight()-75)}'); self.minsize(min(1080,self.winfo_screenwidth()-35),min(680,self.winfo_screenheight()-75)); self.theme=self.preferences.get('theme','auto'); self.page_size=300; self.all_rows=[]; self.complete=False
+        self.title(tr('FotoSfoltimento 3.1 • Archivio fotografico')); self.ui_scale=valid_scale(self.preferences.get('ui_scale'));self.ui_ratio=setup_window(self,self.ui_scale,(1440,900),(1080,680)); self.theme=self.preferences.get('theme','auto'); self.page_size=300; self.all_rows=[]; self.complete=False
         self.rootpath=None; self.db=None; self.busy=False; self.pause=threading.Event(); self.stop=threading.Event(); self.events=queue.Queue(); self.rows=[]; self.selected_indices=set(); self.page=0; self.photos=[]; self.current=None
         self.archives=[];self.archive_choice=tk.StringVar();self.scan_all=tk.BooleanVar(value=False);self.folder=tk.StringVar(value=tr('Nessuna cartella selezionata')); self.status=tk.StringVar(value=tr('Seleziona la cartella contenente le fotografie.')); self.info=tk.StringVar(value=tr('Nessuna scansione')); self.stage=tk.StringVar(value=tr('In attesa')); self.filter=tk.StringVar(value=tr('Tutti i confronti')); self.sensitivity=tk.StringVar(value=tr('Equilibrata (5)')); self.crops=tk.BooleanVar(value=True); self.force=tk.BooleanVar(value=False); self.pageinfo=tk.StringVar(); self.selectioninfo=tk.StringVar(value=tr("0 selezionati")); self.detail=tk.StringVar(value=tr('Seleziona un confronto per esaminare le due foto.')); self.include=tk.BooleanVar(value=False)
         self.style=ttk.Style(self)
         self.make_ui(); self.bind("<F1>",lambda e:self.show_guide());self.bind("<Control-o>",lambda e:self.choose() if not self.busy else None);self.bind("<F5>",lambda e:self.refresh()); self.protocol('WM_DELETE_WINDOW',self.close); self.poll_timer=self.after(100,self.poll);self.theme_timer=self.after(4000,self.check_system_theme)
+        self.bind('<Control-Shift-O>',lambda e:self.add_archive());self.bind('<Control-l>',lambda e:self.focus_search());self.bind('<Control-Prior>',lambda e:self.change_page(-1));self.bind('<Control-Next>',lambda e:self.change_page(1))
+        self.bind('<F6>',lambda e:self.focus_panes());self.bind('<Shift-F6>',lambda e:self.focus_panes(True))
+        self.file_drop=WindowsFileDrop(self,self.accept_drop);self.drop_hint.configure(text=tr('Trascina cartelle o fotografie qui' if self.file_drop.active else 'Scegli cartella (Ctrl+O)'))
+        if self.scale_limited:self.status.set(tr('Scala adattata allo spazio disponibile sullo schermo.'))
         try:
             saved=self.preferences; p=Path(saved['root']);
             for path in saved.get('archives',[]):
@@ -52,10 +57,30 @@ class App(DashboardUI, tk.Tk):
         ready=bool(self.db) and not self.busy
         for w in [self.scan_btn,self.report_btn,self.bulk_btn,self.select_btn,self.all_btn,self.none_btn,self.restore_btn,self.left_btn,self.right_btn,self.open_btn,self.groups_btn,self.wipe_btn]: w.configure(state='normal' if ready else 'disabled')
         for w in [self.pick,self.cropcheck,self.forcecheck,self.hidecheck,self.gridcheck,self.qpreviewcheck,self.search_entry,self.add_archive_btn,self.all_archives_check,self.updates_btn,self.help_btn,self.diag_btn]:w.configure(state='disabled' if self.busy else 'normal')
-        for w in [self.language_box,self.settings_language,self.combo,self.filterbox,self.archives_box]:w.configure(state='disabled' if self.busy else 'readonly')
+        for w in [self.language_box,self.settings_language,self.combo,self.filterbox,self.archives_box,self.scale_box]:w.configure(state='disabled' if self.busy else 'readonly')
         for b in self.nav_buttons.values():b.configure(state='disabled' if self.busy else 'normal')
         scanning=self.busy and self.work_type=='scan'
         self.pause_btn.configure(state='normal' if scanning else 'disabled'); self.stop_btn.configure(state='normal' if scanning else 'disabled')
+    def focus_panes(self,reverse=False):
+        return cycle_focus(self,[self.nav_buttons[self.active_page],self.archives_box,self.search_entry,self.tree,self.scan_btn,self.updates_btn],reverse)
+    def focus_search(self):
+        if not self.busy:self.navigate('results');self.search_entry.focus_set()
+    def accept_drop(self,paths):
+        if self.busy:self.status.set(tr('Attendi il completamento dell’operazione prima di trascinare file.'));return
+        folders,photo_count=dropped_archives(paths,EXT)
+        if not folders:self.status.set(tr('Trascina cartelle o fotografie esistenti.'));return
+        if photo_count and not messagebox.askyesno(tr('Aggiungi archivio…'),tr('Aggiungere le cartelle che contengono le fotografie trascinate? Nessuna scansione verrà avviata automaticamente.'),parent=self):return
+        try:self.archives=normalize_roots([*self.archives,*folders]);self.set_root(folders[0]);self.navigate('scan');self.status.set(tr('Archivi aggiunti. Avvia la scansione quando desideri.'))
+        except (OSError,ValueError) as e:messagebox.showerror(tr('Errore'),str(e),parent=self)
+    def change_ui_scale(self,event=None):
+        if self.busy:return
+        try:value=int(self.scale_choice.get().rstrip('%'))
+        except ValueError:return
+        if value not in SCALES:return
+        self.preferences['ui_scale']=value
+        try:self._save_preferences();self.status.set(tr('Scala salvata. Riavvia il programma per applicarla.'))
+        except OSError as e:messagebox.showerror(tr('Errore'),str(e),parent=self)
+
     def choose(self):
         p=filedialog.askdirectory(title=tr('Seleziona l’archivio fotografico'));
         if p: self.set_root(Path(p))
@@ -332,7 +357,7 @@ class App(DashboardUI, tk.Tk):
         if self.busy:return
         w=tk.Toplevel(self);w.title(tr('Guida (F1)'));w.geometry('700x485')
         text=tk.Text(w,wrap='word',padx=12,pady=12,bg=self.colors['card'],fg=self.colors['text']);text.pack(fill='both',expand=True)
-        for line in ('Scegli una cartella, quindi avvia la scansione.','Puoi aggiungere più archivi: scansione in sequenza, confronti separati per archivio.','I duplicati esatti sono verificati con SHA-256. Le similitudini, i ritagli e la qualità sono suggerimenti da controllare.','Il confronto scorrevole e lo zoom permettono di esaminare le due foto.','La quarantena richiede conferma ed è reversibile. Nessuna eliminazione definitiva.','I report PDF e CSV restano sul PC. La verifica degli aggiornamenti è facoltativa e non installa nulla.','Scorciatoie: Ctrl+O (cartella), Ctrl+A (risultati), F5 (aggiorna), F1 (guida).'):
+        for line in ('Scegli una cartella, quindi avvia la scansione.','Puoi aggiungere più archivi: scansione in sequenza, confronti separati per archivio.','I duplicati esatti sono verificati con SHA-256. Le similitudini, i ritagli e la qualità sono suggerimenti da controllare.','Il confronto scorrevole e lo zoom permettono di esaminare le due foto.','La quarantena richiede conferma ed è reversibile. Nessuna eliminazione definitiva.','I report PDF e CSV restano sul PC. La verifica degli aggiornamenti è facoltativa e non installa nulla.','Su Windows trascina cartelle o foto nella finestra. Per le foto viene chiesta conferma della cartella; la scansione non parte automaticamente.','Scala interfaccia: dal 100% al 200%, adattata alla dimensione dello schermo al riavvio.','Scorciatoie: Ctrl+O (cartella), Ctrl+Maiusc+O (aggiungi archivio), Ctrl+L (ricerca), Ctrl+A (risultati), Ctrl+PagSu/PagGiù (pagine), F6/Maiusc+F6 (focus), F5 (aggiorna), F1 (guida).'):
             text.insert('end',tr(line)+'\n\n')
         text.configure(state='disabled');w.bind('<Escape>',lambda e:w.destroy())
     def show_diagnostics(self):
@@ -356,6 +381,7 @@ class App(DashboardUI, tk.Tk):
             if messagebox.askyesno(tr('Esci'),tr('Interrompere la scansione? I dati analizzati saranno conservati.')): self.closing=True; self.halt()
         else:self.destroy()
     def destroy(self):
+        if hasattr(self,"file_drop"):self.file_drop.close()
         for attr in ('theme_timer','poll_timer','_preview_timer','_search_timer'):
             timer=getattr(self,attr,None)
             if timer:

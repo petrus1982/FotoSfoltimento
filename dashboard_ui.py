@@ -9,6 +9,7 @@ from PIL import Image, ImageOps, ImageTk
 from i18n import tr
 import i18n
 from photo_tools import advanced_filter, comparison_image
+from desktop_tools import scaled, SCALES
 
 UI_FONT = 'Segoe UI'
 THEMES = {
@@ -79,13 +80,13 @@ class DashboardUI:
             ('Status.TLabel','card','muted',9,'normal')]:
             s.configure(name,background=c[bg],foreground=c[fg],font=(UI_FONT,size,weight))
         s.configure('TButton',padding=(9,6),background=c['card'],foreground=c['text'],bordercolor=c['line'],lightcolor=c['line'],darkcolor=c['line'],relief='flat')
-        s.map('TButton',background=[('disabled',c['disabled']),('active',c['accent_soft'])],foreground=[('disabled',c['disabled_text'])])
+        s.map('TButton',background=[('disabled',c['disabled']),('active',c['accent_soft'])],foreground=[('disabled',c['disabled_text'])],bordercolor=[('focus',c['accent'])])
         s.configure('Accent.TButton',background=c['accent'],foreground=c['button_text'],bordercolor=c['accent'],lightcolor=c['accent'],darkcolor=c['accent'],font=(UI_FONT,10,'bold'))
         s.map('Accent.TButton',background=[('disabled',c['disabled']),('active',c['teal'])],foreground=[('disabled',c['disabled_text']),('active',c['button_text'])])
         for name,fill in [('Nav.TButton','sidebar'),('NavActive.TButton','nav_active')]:
             s.configure(name,background=c[fill],foreground=c['accent'] if name=='NavActive.TButton' else c['nav'],bordercolor=c[fill],lightcolor=c[fill],darkcolor=c[fill],anchor='w',padding=(12,9),font=(UI_FONT,10,'bold' if name=='NavActive.TButton' else 'normal'))
             s.map(name,background=[('active',c['nav_active']),('disabled',c['sidebar'])],foreground=[('disabled',c['disabled_text'])])
-        s.configure('Treeview',background=c['card'],fieldbackground=c['card'],foreground=c['text'],rowheight=31,bordercolor=c['line'])
+        s.configure('Treeview',background=c['card'],fieldbackground=c['card'],foreground=c['text'],rowheight=scaled(self.ui_ratio,31),bordercolor=c['line'])
         s.configure('Treeview.Heading',padding=6,background=c['alt'],foreground=c['muted'],font=(UI_FONT,9,'bold'),bordercolor=c['line'])
         s.map('Treeview',background=[('selected',c['accent_soft'])],foreground=[('selected',c['text'])])
         s.configure('TCombobox',fieldbackground=c['card'],background=c['card'],foreground=c['text'],arrowcolor=c['text'],selectbackground=c['accent_soft'],selectforeground=c['text'])
@@ -261,6 +262,7 @@ class DashboardUI:
         self.label(source,'Cartella di origine','CardTitle.TLabel').pack(anchor='w')
         ttk.Label(source,textvariable=self.folder,style='Card.TLabel',wraplength=325,justify='left').pack(fill='x',pady=(11,9))
         self.pick=ttk.Button(source,text=tr('Scegli cartella…'),command=self.choose);self.pick.pack(fill='x',pady=3)
+        self.drop_hint=self.label(source,'Scegli cartella (Ctrl+O)','CardMuted.TLabel',wraplength=scaled(self.ui_ratio,280));self.drop_hint.pack(anchor='w',pady=4)
         self.add_archive_btn=ttk.Button(source,text=tr('Aggiungi archivio…'),command=self.add_archive);self.add_archive_btn.pack(fill='x',pady=3)
         self.archives_box=ttk.Combobox(source,textvariable=self.archive_choice,values=[],state='readonly',width=22);self.archives_box.pack(fill='x',pady=3);self.archives_box.bind('<<ComboboxSelected>>',self.switch_archive)
         self.all_archives_check=ttk.Checkbutton(source,text=tr('Scansiona tutti gli archivi'),variable=self.scan_all,style='Card.TCheckbutton');self.all_archives_check.pack(anchor='w',pady=3)
@@ -363,6 +365,8 @@ class DashboardUI:
     def make_settings(self,p):
         self.page_header(p,'Impostazioni','Personalizza FotoSfoltimento senza modificare il tuo archivio.')
         f=self.card(p);f.pack(fill='x',pady=(0,12));self.label(f,'Aspetto','CardTitle.TLabel').pack(anchor='w')
+        scale=ttk.Frame(f,style='Card.TFrame');scale.pack(fill='x',pady=5);self.label(scale,'Scala interfaccia (al riavvio)','Card.TLabel').pack(side='left')
+        self.scale_choice=tk.StringVar(value=f'{self.ui_scale}%');self.scale_box=ttk.Combobox(scale,textvariable=self.scale_choice,values=[f'{i}%' for i in SCALES],state='readonly',width=7);self.scale_box.pack(side='left',padx=8);self.scale_box.bind('<<ComboboxSelected>>',self.change_ui_scale)
         self.theme_choice=tk.StringVar(value=tr(dict(auto='Sistema',light='Chiaro',dark='Scuro')[self.theme]))
         for key,t in [('auto','Sistema'),('light','Chiaro'),('dark','Scuro')]:
             ttk.Radiobutton(f,text=tr(t),variable=self.theme_choice,value=tr(t),style='Card.TRadiobutton',command=lambda k=key:self.apply_theme(k,True)).pack(anchor='w',pady=5)
@@ -495,7 +499,7 @@ class DashboardUI:
             if im is None:continue
             w=max(100,label.winfo_width()-6);h=max(90,label.winfo_height()-6)
             # Do not let the image determine the pane's requested size.
-            w=min(w,700);h=min(h,520)
+            w=min(w,scaled(self.ui_ratio,700),1500);h=min(h,scaled(self.ui_ratio,520),1100)
             if self.zoom>1:
                 iw,ih=im.size;cw,ch=max(1,int(iw/self.zoom)),max(1,int(ih/self.zoom));l=(iw-cw)//2;t=(ih-ch)//2
                 work=im.crop((l,t,l+cw,t+ch))
