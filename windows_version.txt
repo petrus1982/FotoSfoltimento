@@ -4,13 +4,13 @@ VSVersionInfo(
   kids=[
     StringFileInfo([StringTable('040904b0', [
       StringStruct('CompanyName','Pietro Morena'),
-      StringStruct('FileDescription','FotoSfoltimento development preview - Photo duplicate finder'),
-      StringStruct('FileVersion','3.1.0-dev'),
+      StringStruct('FileDescription','FotoSfoltimento release candidate - Photo duplicate finder'),
+      StringStruct('FileVersion','3.1.0-rc.1'),
       StringStruct('InternalName','FotoSfoltimento'),
       StringStruct('LegalCopyright','Copyright (c) 2026 Pietro Morena'),
       StringStruct('OriginalFilename','FotoSfoltimento.exe'),
-      StringStruct('ProductName','FotoSfoltimento dev'),
-      StringStruct('ProductVersion','3.1.0-dev')])]),
+      StringStruct('ProductName','FotoSfoltimento RC 1'),
+      StringStruct('ProductVersion','3.1.0-rc.1')])]),
     VarFileInfo([VarStruct('Translation',[1033,1200])])
   ]
 )
