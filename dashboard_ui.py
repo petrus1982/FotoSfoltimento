@@ -8,20 +8,32 @@ from tkinter import ttk
 from PIL import Image, ImageOps, ImageTk
 from i18n import tr
 import i18n
+from photo_tools import advanced_filter, comparison_image
 
 UI_FONT = 'Segoe UI'
 THEMES = {
-    'light': dict(bg='#f4f7fa', card='#ffffff', alt='#f7f9fc', line='#dce4ec',
-                  text='#183247', muted='#607487', accent='#176c9f', accent_soft='#e4f1fb',
-                  teal='#176e73', green='#177b59', amber='#9b5b13', sidebar='#16354a',
-                  nav='#ccdee7', nav_active='#2a526b', button_text='#ffffff', photo='#101d29',
-                  disabled='#e4e9ef', disabled_text='#8795a3'),
-    'dark': dict(bg='#15202b', card='#1e2b38', alt='#1a2631', line='#354656',
-                 text='#edf4fa', muted='#afc1d0', accent='#69b9e8', accent_soft='#24445b',
-                 teal='#74d0cb', green='#7cdbb1', amber='#f4c27a', sidebar='#101e2a',
-                 nav='#c0d0de', nav_active='#23455a', button_text='#183247', photo='#101a23',
-                 disabled='#30404e', disabled_text='#93a6b7'),
+    'light': dict(bg='#f3f5f9', card='#ffffff', alt='#edf1f7', line='#dce2eb',
+                  text='#17243a', muted='#5f6e81', accent='#087e76', accent_soft='#dff4ee',
+                  teal='#086d65', green='#107d61', amber='#946018', sidebar='#ffffff',
+                  nav='#536477', nav_active='#dff4ee', button_text='#ffffff', photo='#e1e6ed',
+                  photo_text='#35495f', disabled='#e4e9ef', disabled_text='#546476'),
+    'dark': dict(bg='#111925', card='#172231', alt='#1c2a3b', line='#304055',
+                 text='#e7edf5', muted='#a4b4c8', accent='#65d5c7', accent_soft='#19403e',
+                 teal='#92e8dc', green='#6ed7ac', amber='#f5c46e', sidebar='#172231',
+                 nav='#a4b4c8', nav_active='#19403e', button_text='#0c312b', photo='#0d1521',
+                 photo_text='#a4b4c8', disabled='#304055', disabled_text='#9eafc5'),
 }
+THEME_CHOICES=('auto','light','dark')
+def windows_theme():
+    if sys.platform=='win32':
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,r'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize') as key:
+                light,_=winreg.QueryValueEx(key,'AppsUseLightTheme')
+            return 'light' if light else 'dark'
+        except (OSError,ValueError,TypeError):
+            pass
+    return 'light'
 NAV = ('home','scan','results','quarantine','history','settings')
 NAV_LABELS = dict(zip(NAV,('Panoramica','Scansione','Risultati','Quarantena','Cronologia','Impostazioni')))
 def fmt_int(n):
@@ -42,15 +54,14 @@ def fmt_duration(seconds):
     return (f'{h} h ' if h else '')+(f'{m} min ' if m else '')+f'{s} s'
 
 def filter_rows(rows,query):
-    query=query.casefold().strip()
-    if not query:return list(rows)
-    return [r for r in rows if any(query in str(r.get(k,'')).casefold() for k in ('a','b','details','kind','at'))]
+    return advanced_filter(rows,query)
 
 class DashboardUI:
     def apply_theme(self, theme=None, persist=False):
-        if theme in THEMES: self.theme=theme
-        if getattr(self,'theme',None) not in THEMES:self.theme='light'
-        c=THEMES[self.theme]; self.colors=c
+        if theme in THEME_CHOICES:self.theme=theme
+        if getattr(self,'theme',None) not in THEME_CHOICES:self.theme='auto'
+        self.appearance=windows_theme() if self.theme=='auto' else self.theme
+        c=THEMES[self.appearance]; self.colors=c
         self.configure(bg=c['bg'])
         s=self.style
         s.theme_use('clam')
@@ -63,8 +74,8 @@ class DashboardUI:
             ('Card.TLabel','card','text',10,'normal'),('CardTitle.TLabel','card','text',12,'bold'),
             ('CardMuted.TLabel','card','muted',9,'normal'),('CardBig.TLabel','card','text',25,'bold'),
             ('CardAccent.TLabel','card','accent',11,'bold'),('CardGood.TLabel','card','green',10,'bold'),
-            ('Side.TLabel','sidebar','nav',10,'normal'),('SideBrand.TLabel','sidebar','nav',13,'bold'),
-            ('SideMuted.TLabel','sidebar','nav',9,'normal'),('Photo.TLabel','photo','nav',10,'normal'),
+            ('Side.TLabel','sidebar','nav',10,'normal'),('SideBrand.TLabel','sidebar','text',13,'bold'),
+            ('SideMuted.TLabel','sidebar','nav',9,'normal'),('Photo.TLabel','photo','photo_text',10,'normal'),
             ('Status.TLabel','card','muted',9,'normal')]:
             s.configure(name,background=c[bg],foreground=c[fg],font=(UI_FONT,size,weight))
         s.configure('TButton',padding=(9,6),background=c['card'],foreground=c['text'],bordercolor=c['line'],lightcolor=c['line'],darkcolor=c['line'],relief='flat')
@@ -72,8 +83,8 @@ class DashboardUI:
         s.configure('Accent.TButton',background=c['accent'],foreground=c['button_text'],bordercolor=c['accent'],lightcolor=c['accent'],darkcolor=c['accent'],font=(UI_FONT,10,'bold'))
         s.map('Accent.TButton',background=[('disabled',c['disabled']),('active',c['teal'])],foreground=[('disabled',c['disabled_text']),('active',c['button_text'])])
         for name,fill in [('Nav.TButton','sidebar'),('NavActive.TButton','nav_active')]:
-            s.configure(name,background=c[fill],foreground=c['nav'],bordercolor=c[fill],lightcolor=c[fill],darkcolor=c[fill],anchor='w',padding=(14,10),font=(UI_FONT,10,'bold' if name=='NavActive.TButton' else 'normal'))
-            s.map(name,background=[('active',c['nav_active']),('disabled',c['sidebar'])],foreground=[('disabled','#708ca0')])
+            s.configure(name,background=c[fill],foreground=c['accent'] if name=='NavActive.TButton' else c['nav'],bordercolor=c[fill],lightcolor=c[fill],darkcolor=c[fill],anchor='w',padding=(12,9),font=(UI_FONT,10,'bold' if name=='NavActive.TButton' else 'normal'))
+            s.map(name,background=[('active',c['nav_active']),('disabled',c['sidebar'])],foreground=[('disabled',c['disabled_text'])])
         s.configure('Treeview',background=c['card'],fieldbackground=c['card'],foreground=c['text'],rowheight=31,bordercolor=c['line'])
         s.configure('Treeview.Heading',padding=6,background=c['alt'],foreground=c['muted'],font=(UI_FONT,9,'bold'),bordercolor=c['line'])
         s.map('Treeview',background=[('selected',c['accent_soft'])],foreground=[('selected',c['text'])])
@@ -82,6 +93,7 @@ class DashboardUI:
         self.option_add('*TCombobox*Listbox.background',c['card']); self.option_add('*TCombobox*Listbox.foreground',c['text'])
         self.option_add('*TCombobox*Listbox.selectBackground',c['accent_soft']); self.option_add('*TCombobox*Listbox.selectForeground',c['text'])
         s.configure('TEntry',fieldbackground=c['card'],foreground=c['text'],insertcolor=c['text'],bordercolor=c['line'])
+        s.configure('TScrollbar',background=c['alt'],troughcolor=c['bg'],arrowcolor=c['text'])
         for st,bg in [('TCheckbutton','bg'),('Card.TCheckbutton','card')]:
             s.configure(st,background=c[bg],foreground=c['text'],indicatorbackground=c['card'])
             s.map(st,background=[('active',c[bg])],foreground=[('disabled',c['disabled_text'])])
@@ -91,7 +103,7 @@ class DashboardUI:
         s.configure('TSeparator',background=c['line'])
         if hasattr(self,'gallery_canvas'):
             self.gallery_canvas.configure(bg=c['card'],highlightbackground=c['line'])
-        if hasattr(self,'theme_choice'):self.theme_choice.set(tr('Chiaro') if self.theme=='light' else tr('Scuro'))
+        if hasattr(self,'theme_choice'):self.theme_choice.set(tr(dict(auto='Sistema',light='Chiaro',dark='Scuro')[self.theme]))
         if hasattr(self,'theme_buttons'):
             for key,widget in self.theme_buttons.items():widget.configure(style='Accent.TButton' if key==self.theme else 'TButton')
         if hasattr(self,'distribution'):self.draw_distribution()
@@ -99,6 +111,9 @@ class DashboardUI:
             self.preferences['theme']=self.theme
             try:self._save_preferences()
             except OSError as e:self.status.set(str(e))
+    def check_system_theme(self):
+        if self.theme=='auto' and windows_theme()!=self.appearance:self.apply_theme('auto')
+        self.theme_timer=self.after(4000,self.check_system_theme)
 
     def card(self,parent,padding=15):return ttk.Frame(parent,style='Card.TFrame',padding=padding)
     def label(self,parent,text='',style='TLabel',**kw):return ttk.Label(parent,text=tr(text),style=style,**kw)
@@ -133,7 +148,7 @@ class DashboardUI:
         except (OSError,tk.TclError):pass
         brandtext=ttk.Frame(brand,style='Side.TFrame');brandtext.pack(side='left')
         self.label(brandtext,'FotoSfoltimento','SideBrand.TLabel').pack(anchor='w')
-        self.label(brandtext,'3.0.0','SideMuted.TLabel').pack(anchor='w')
+        self.label(brandtext,'Pietro Morena Software','SideMuted.TLabel').pack(anchor='w')
         self.label(side,'ARCHIVIO','SideMuted.TLabel').pack(anchor='w',padx=9,pady=(8,4))
         for key in NAV:
             if key=='history':self.label(side,'STRUMENTI','SideMuted.TLabel').pack(anchor='w',padx=9,pady=(26,4))
@@ -148,7 +163,7 @@ class DashboardUI:
         self.language_choice=tk.StringVar(value='Italiano' if i18n.LANG=='it' else 'English')
         self.language_box=ttk.Combobox(top,textvariable=self.language_choice,values=['Italiano','English'],state='readonly',width=9)
         self.language_box.pack(side='right',padx=(8,0));self.language_box.bind('<<ComboboxSelected>>',self.change_language)
-        for k,name in [('dark','Scuro'),('light','Chiaro')]:
+        for k,name in [('dark','Scuro'),('light','Chiaro'),('auto','Sistema')]:
             b=ttk.Button(top,text=tr(name),command=lambda k=k:self.apply_theme(k,True));b.pack(side='right',padx=2);self.theme_buttons[k]=b
         self.page_host=ttk.Frame(workspace,padding=(18,14));self.page_host.grid(row=1,column=0,sticky='nsew');self.page_host.columnconfigure(0,weight=1);self.page_host.rowconfigure(0,weight=1)
         for key in ('home','scan','results','settings'):
@@ -157,7 +172,7 @@ class DashboardUI:
         self.make_home(self.pages['home']);self.make_scan(self.pages['scan']);self.make_results(self.pages['results']);self.make_settings(self.pages['settings'])
         bottom=ttk.Frame(workspace,style='Card.TFrame',padding=(12,6));bottom.grid(row=2,column=0,sticky='ew');bottom.columnconfigure(0,weight=1)
         self.status_label=ttk.Label(bottom,textvariable=self.status,style='Status.TLabel',wraplength=760,justify='left');self.status_label.grid(row=0,column=0,sticky='w')
-        self.label(bottom,'3.0.0','Status.TLabel').grid(row=0,column=1,sticky='e',padx=(8,0))
+        self.label(bottom,'3.1.0-dev','Status.TLabel').grid(row=0,column=1,sticky='e',padx=(8,0))
         bottom.bind('<Configure>',lambda e:self.status_label.configure(wraplength=max(200,e.width-125)))
         self.apply_theme();self.navigate('home',initial=True);self.controls()
 
@@ -246,6 +261,9 @@ class DashboardUI:
         self.label(source,'Cartella di origine','CardTitle.TLabel').pack(anchor='w')
         ttk.Label(source,textvariable=self.folder,style='Card.TLabel',wraplength=325,justify='left').pack(fill='x',pady=(11,9))
         self.pick=ttk.Button(source,text=tr('Scegli cartella…'),command=self.choose);self.pick.pack(fill='x',pady=3)
+        self.add_archive_btn=ttk.Button(source,text=tr('Aggiungi archivio…'),command=self.add_archive);self.add_archive_btn.pack(fill='x',pady=3)
+        self.archives_box=ttk.Combobox(source,textvariable=self.archive_choice,values=[],state='readonly',width=22);self.archives_box.pack(fill='x',pady=3);self.archives_box.bind('<<ComboboxSelected>>',self.switch_archive)
+        self.all_archives_check=ttk.Checkbutton(source,text=tr('Scansiona tutti gli archivi'),variable=self.scan_all,style='Card.TCheckbutton');self.all_archives_check.pack(anchor='w',pady=3)
         self.scan_btn=ttk.Button(source,text=tr('Avvia / riprendi scansione'),style='Accent.TButton',command=self.start);self.scan_btn.pack(fill='x',pady=(5,0))
         options=self.card(right);options.pack(fill='x',pady=(0,12));self.label(options,'Opzioni di scansione','CardTitle.TLabel').pack(anchor='w')
         self.label(options,'Sensibilità visiva:','CardMuted.TLabel').pack(anchor='w',pady=(12,4))
@@ -259,7 +277,16 @@ class DashboardUI:
         self.result_title=tk.StringVar(value=tr('Risultati e confronto'));self.result_sub=tk.StringVar(value=tr('Verifica sempre le fotografie prima di spostarle.'))
         ttk.Label(head,textvariable=self.result_title,style='Title.TLabel').grid(row=0,column=0,sticky='w')
         ttk.Label(head,textvariable=self.result_sub,style='Subtitle.TLabel',wraplength=680).grid(row=1,column=0,sticky='w',pady=(3,0))
-        self.report_btn=ttk.Button(head,text=tr('Esporta CSV…'),command=self.report);self.report_btn.grid(row=0,column=1,rowspan=2,sticky='e',padx=(8,0))
+        exports=ttk.Frame(head);exports.grid(row=0,column=1,rowspan=2,sticky='e',padx=(8,0))
+        self.report_btn=ttk.Button(exports,text=tr('Esporta report…'),command=self.report);self.report_btn.pack(side='left')
+        self.groups_btn=ttk.Button(exports,text=tr('Gruppi di foto…'),command=self.show_groups);self.groups_btn.pack(side='left',padx=(4,0))
+        # Live metrics from the existing scan database, not inferred stats.
+        self.result_summary=ttk.Frame(p);self.result_summary.pack(fill='x',pady=(0,8))
+        for i,(label,key) in enumerate([('Foto analizzate','files'),('Duplicati esatti','exact'),('Spazio recuperabile','recoverable')]):
+            self.result_summary.columnconfigure(i,weight=1,uniform='resultstat')
+            f=self.card(self.result_summary,8);f.grid(row=0,column=i,sticky='nsew',padx=(0,7) if i<2 else 0)
+            self.label(f,label,'CardMuted.TLabel').pack(anchor='w')
+            ttk.Label(f,textvariable=self.summary[key],style='CardBig.TLabel').pack(anchor='w',pady=(2,0))
         self.q_summary=ttk.Frame(p)
         for i,(label,key) in enumerate([('File in quarantena','moves'),('Dimensione totale','quarantine_size')]):
             self.q_summary.columnconfigure(i,weight=1,uniform='qstat')
@@ -276,13 +303,15 @@ class DashboardUI:
         self.hidecheck.grid(row=1,column=0,columnspan=3,sticky='w',pady=(5,0))
         self.search_entry=ttk.Entry(tools,textvariable=self.search,width=18);self.search_entry.grid(row=0,column=2,sticky='ew',padx=4)
         self.label(tools,'Cerca file:','CardMuted.TLabel').grid(row=0,column=1,sticky='e')
+        self.label(tools,'Ricerca: ext:jpg, type:visual o più parole','CardMuted.TLabel').grid(row=1,column=3,sticky='e',padx=3)
         self.gridcheck=ttk.Checkbutton(tools,text=tr('Griglia'),variable=self.grid_view,command=self.toggle_grid,style='Card.TCheckbutton');self.gridcheck.grid(row=0,column=3,padx=(8,0))
         self.qpreviewcheck=ttk.Checkbutton(tools,text=tr('Mostra anteprima'),variable=self.show_qpreview,command=self.toggle_quarantine_preview,style='Card.TCheckbutton')
-        self.panes=ttk.Panedwindow(p,orient='horizontal');self.panes.pack(fill='both',expand=True)
-        self.listpane=self.card(self.panes,9);self.panes.add(self.listpane,weight=2)
+        # Put the photographs above the table; drag the sash to resize.
+        self.panes=ttk.Panedwindow(p,orient='vertical');self.panes.pack(fill='both',expand=True)
+        self.listpane=self.card(self.panes,8);self.panes.add(self.listpane,weight=1)
         self.tree_frame=ttk.Frame(self.listpane,style='Card.TFrame');self.tree_frame.pack(fill='both',expand=True)
         cols=('tipo','a','b','score','at','size')
-        self.tree=ttk.Treeview(self.tree_frame,columns=cols,show='headings',selectmode='extended',height=10,displaycolumns=('tipo','a','b','score'))
+        self.tree=ttk.Treeview(self.tree_frame,columns=cols,show='headings',selectmode='extended',height=3,displaycolumns=('tipo','a','b','score'))
         for name,title,w in [('tipo','Tipo',104),('a','Foto consigliata / originale',125),('b','Altra foto / destinazione',125),('score','Dettagli',130),('at','Spostato il',125),('size','Dimensione',83)]:
             self.tree.heading(name,text=tr(title));self.tree.column(name,width=w,minwidth=60,stretch=True)
         scroll=ttk.Scrollbar(self.tree_frame,orient='vertical',command=self.tree.yview);scroll.pack(side='right',fill='y');self.tree.configure(yscrollcommand=scroll.set)
@@ -300,9 +329,10 @@ class DashboardUI:
         nav=ttk.Frame(self.listpane,style='Card.TFrame');nav.pack(fill='x',pady=(6,0))
         ttk.Button(nav,text='‹',width=3,command=lambda:self.change_page(-1)).pack(side='left');ttk.Button(nav,text='›',width=3,command=lambda:self.change_page(1)).pack(side='left',padx=4)
         ttk.Label(nav,textvariable=self.pageinfo,style='CardMuted.TLabel').pack(side='left',padx=6)
-        self.preview=self.card(self.panes,10);self.panes.add(self.preview,weight=3)
+        self.preview=self.card(self.panes,8);self.panes.insert(0,self.preview,weight=4)
         phead=ttk.Frame(self.preview,style='Card.TFrame');phead.pack(fill='x',pady=(0,5))
         self.label(phead,'Confronto fotografico','CardTitle.TLabel').pack(side='left')
+        self.wipe_btn=ttk.Button(phead,text=tr('Confronto scorrevole…'),command=self.show_wipe);self.wipe_btn.pack(side='left',padx=5)
         ttk.Button(phead,text='−',width=2,command=lambda:self.set_zoom(-.25)).pack(side='right')
         ttk.Button(phead,text='+',width=2,command=lambda:self.set_zoom(.25)).pack(side='right',padx=3)
         ttk.Button(phead,text=tr('Adatta'),command=lambda:self.set_zoom(0)).pack(side='right',padx=3)
@@ -333,8 +363,8 @@ class DashboardUI:
     def make_settings(self,p):
         self.page_header(p,'Impostazioni','Personalizza FotoSfoltimento senza modificare il tuo archivio.')
         f=self.card(p);f.pack(fill='x',pady=(0,12));self.label(f,'Aspetto','CardTitle.TLabel').pack(anchor='w')
-        self.theme_choice=tk.StringVar(value=tr('Chiaro') if self.theme=='light' else tr('Scuro'))
-        for key,t in [('light','Chiaro'),('dark','Scuro')]:
+        self.theme_choice=tk.StringVar(value=tr(dict(auto='Sistema',light='Chiaro',dark='Scuro')[self.theme]))
+        for key,t in [('auto','Sistema'),('light','Chiaro'),('dark','Scuro')]:
             ttk.Radiobutton(f,text=tr(t),variable=self.theme_choice,value=tr(t),style='Card.TRadiobutton',command=lambda k=key:self.apply_theme(k,True)).pack(anchor='w',pady=5)
         self.label(f,'Lingua / Language','CardTitle.TLabel').pack(anchor='w',pady=(16,5))
         self.settings_language=ttk.Combobox(f,textvariable=self.language_choice,values=['Italiano','English'],state='readonly',width=12)
@@ -344,6 +374,10 @@ class DashboardUI:
         self.label(g,'FotoSfoltimento 3.0 · Pietro Morena','Card.TLabel').pack(anchor='w',pady=8)
         self.label(g,'Open source · Licenza MIT','CardMuted.TLabel').pack(anchor='w')
         self.label(g,'Nessuna connessione di rete necessaria.','CardMuted.TLabel').pack(anchor='w',pady=(4,0))
+        actions=ttk.Frame(g,style='Card.TFrame');actions.pack(fill='x',pady=8)
+        self.updates_btn=ttk.Button(actions,text=tr('Verifica aggiornamenti…'),command=self.check_updates);self.updates_btn.pack(side='left',padx=(0,5))
+        self.help_btn=ttk.Button(actions,text=tr('Guida (F1)'),command=self.show_guide);self.help_btn.pack(side='left')
+        self.diag_btn=ttk.Button(actions,text=tr('Diagnostica…'),command=self.show_diagnostics);self.diag_btn.pack(side='left',padx=5)
 
     def navigate(self,key,initial=False):
         if key not in self.pages:return
@@ -374,6 +408,7 @@ class DashboardUI:
         self.result_title.set(tr('Cronologia' if self.view_mode=='history' else ('Quarantena' if quarantine else 'Risultati e confronto')))
         self.result_sub.set(tr('Registro degli spostamenti e ripristini dell’archivio.' if self.view_mode=='history' else ('Controlla e ripristina le fotografie spostate dall’archivio.' if quarantine else 'Verifica sempre le fotografie prima di spostarle.')))
         if quarantine:
+            self.result_summary.pack_forget()
             self.q_summary.pack(fill='x',pady=(0,7),before=self.result_tools);self.q_note.pack(anchor='w',pady=(0,8),before=self.result_tools)
             self.filterbox.grid_remove();self.hidecheck.grid_remove();self.gridcheck.grid_remove();self.qpreviewcheck.grid(row=0,column=3,padx=(8,0))
             self.bulk_btn.grid_remove();self.select_btn.grid_remove()
@@ -385,6 +420,7 @@ class DashboardUI:
             self.photo_titles[0].configure(text=tr('Posizione originale'));self.photo_titles[1].configure(text=tr('Destinazione'))
         else:
             self.q_summary.pack_forget();self.q_note.pack_forget()
+            self.result_summary.pack(fill='x',pady=(0,8),before=self.result_tools)
             self.qpreviewcheck.grid_remove();self.filterbox.grid();self.hidecheck.grid();self.gridcheck.grid()
             self.restore_btn.grid_remove();self.open_btn.grid_remove();self.bulk_btn.grid();self.select_btn.grid()
             self.tree['displaycolumns']=('tipo','a','b','score')
@@ -396,7 +432,7 @@ class DashboardUI:
 
     def preview_visible(self,visible):
         current=str(self.preview) in self.panes.panes()
-        if visible and not current:self.panes.add(self.preview,weight=3)
+        if visible and not current:self.panes.insert(0,self.preview,weight=4)
         elif not visible and current:self.panes.forget(self.preview)
 
     def toggle_quarantine_preview(self):
@@ -465,6 +501,22 @@ class DashboardUI:
                 work=im.crop((l,t,l+cw,t+ch))
             else:work=im.copy()
             work.thumbnail((w,h),Image.Resampling.LANCZOS);pic=ImageTk.PhotoImage(work);self.photos.append(pic);label.configure(image=pic,text='')
+    def show_wipe(self):
+        if self.busy or any(im is None for im in self.preview_images):return
+        left,right=(im.copy() for im in self.preview_images)
+        w=tk.Toplevel(self);w.title(tr('Confronto scorrevole'));w.geometry('850x580');w.minsize(360,320)
+        frame=ttk.Frame(w,padding=10);frame.pack(fill='both',expand=True)
+        self.label(frame,'Sinistra: foto consigliata · Destra: altra foto','Muted.TLabel').pack(anchor='w')
+        position=tk.DoubleVar(value=.5);zoom=tk.DoubleVar(value=1)
+        controls=ttk.Frame(frame);controls.pack(fill='x')
+        self.label(controls,'Separatore').pack(side='left');ttk.Scale(controls,from_=0,to=1,variable=position,command=lambda _:draw()).pack(side='left',fill='x',expand=True,padx=6)
+        self.label(controls,'Zoom').pack(side='left');ttk.Scale(controls,from_=1,to=3,variable=zoom,command=lambda _:draw()).pack(side='left',fill='x',expand=True,padx=6)
+        preview=ttk.Label(frame,style='Photo.TLabel',anchor='center');preview.pack(fill='both',expand=True)
+        def draw(event=None):
+            width=min(1000,max(200,preview.winfo_width()-8));height=min(680,max(180,preview.winfo_height()-8))
+            image=comparison_image(left,right,position.get(),zoom.get(),(width,height));preview.photo=ImageTk.PhotoImage(image);preview.configure(image=preview.photo)
+        preview.bind('<Configure>',draw);w.after_idle(draw);w.bind('<Escape>',lambda e:w.destroy())
+
     def full_preview(self,i):
         im=self.preview_images[i]
         if im is None:return
