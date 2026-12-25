@@ -30,4 +30,21 @@ class DashboardTest(unittest.TestCase):
         for s in ('Panoramica','Scansione','Risultati e confronto','Quarantena','Cronologia','Impostazioni',
                   'Griglia','Chiaro','Scuro','Stato dei file','Foto analizzate','Tempo residuo della fase'):
             self.assertNotEqual(tr(s),s)
+
+class PolishTests(unittest.TestCase):
+    def test_theme_text_contrast(self):
+        def lum(h):
+            rgb=[int(h[i:i+2],16)/255 for i in (1,3,5)]
+            return sum(w*(v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4) for w,v in zip((.2126,.7152,.0722),rgb))
+        for name,c in THEMES.items():
+            for fg,bg in (('text','card'),('muted','bg'),('muted','card'),('accent','nav_active'),('accent','button_text'),('teal','button_text')):
+                x,y=sorted((lum(c[fg]),lum(c[bg])))
+                self.assertGreaterEqual((y+.05)/(x+.05),4.5,(name,fg,bg))
+    def test_bilingual_guide(self):
+        from pathlib import Path
+        from platform_support import APP_VERSION
+        for lang,title in (('IT','PRIMA SCANSIONE'),('EN','FIRST SCAN')):
+            text=Path(__file__).with_name(f'GUIDE_DEV_{lang}.txt').read_text(encoding='utf-8')
+            self.assertIn(APP_VERSION,text);self.assertIn(title,text);self.assertIn('SHA-256',text)
+
 if __name__=='__main__':unittest.main()

@@ -10,11 +10,12 @@ from i18n import tr
 import i18n
 from photo_tools import advanced_filter, comparison_image
 from desktop_tools import scaled, SCALES
+from platform_support import APP_VERSION
 
 UI_FONT = 'Segoe UI'
 THEMES = {
     'light': dict(bg='#f3f5f9', card='#ffffff', alt='#edf1f7', line='#dce2eb',
-                  text='#17243a', muted='#5f6e81', accent='#087e76', accent_soft='#dff4ee',
+                  text='#17243a', muted='#5f6e81', accent='#087870', accent_soft='#dff4ee',
                   teal='#086d65', green='#107d61', amber='#946018', sidebar='#ffffff',
                   nav='#536477', nav_active='#dff4ee', button_text='#ffffff', photo='#e1e6ed',
                   photo_text='#35495f', disabled='#e4e9ef', disabled_text='#546476'),
@@ -102,6 +103,7 @@ class DashboardUI:
         s.configure('TPanedwindow',background=c['bg']);s.configure('Sash',sashthickness=7)
         s.configure('Card.TRadiobutton',background=c['card'],foreground=c['text']);s.map('Card.TRadiobutton',background=[('active',c['card'])])
         s.configure('TSeparator',background=c['line'])
+        if hasattr(self,'settings_canvas'):self.settings_canvas.configure(bg=c['bg'])
         if hasattr(self,'gallery_canvas'):
             self.gallery_canvas.configure(bg=c['card'],highlightbackground=c['line'])
         if hasattr(self,'theme_choice'):self.theme_choice.set(tr(dict(auto='Sistema',light='Chiaro',dark='Scuro')[self.theme]))
@@ -173,7 +175,7 @@ class DashboardUI:
         self.make_home(self.pages['home']);self.make_scan(self.pages['scan']);self.make_results(self.pages['results']);self.make_settings(self.pages['settings'])
         bottom=ttk.Frame(workspace,style='Card.TFrame',padding=(12,6));bottom.grid(row=2,column=0,sticky='ew');bottom.columnconfigure(0,weight=1)
         self.status_label=ttk.Label(bottom,textvariable=self.status,style='Status.TLabel',wraplength=760,justify='left');self.status_label.grid(row=0,column=0,sticky='w')
-        self.label(bottom,'3.1.0-dev','Status.TLabel').grid(row=0,column=1,sticky='e',padx=(8,0))
+        self.label(bottom,APP_VERSION,'Status.TLabel').grid(row=0,column=1,sticky='e',padx=(8,0))
         bottom.bind('<Configure>',lambda e:self.status_label.configure(wraplength=max(200,e.width-125)))
         self.apply_theme();self.navigate('home',initial=True);self.controls()
 
@@ -365,6 +367,14 @@ class DashboardUI:
 
     def make_settings(self,p):
         self.page_header(p,'Impostazioni','Personalizza FotoSfoltimento senza modificare il tuo archivio.')
+        panel=ttk.Frame(p);panel.pack(fill='both',expand=True)
+        self.settings_canvas=tk.Canvas(panel,bg=self.colors['bg'],highlightthickness=0,takefocus=0)
+        scrollbar=ttk.Scrollbar(panel,orient='vertical',command=self.settings_canvas.yview);scrollbar.pack(side='right',fill='y')
+        self.settings_canvas.configure(yscrollcommand=scrollbar.set);self.settings_canvas.pack(side='left',fill='both',expand=True)
+        p=ttk.Frame(self.settings_canvas);window=self.settings_canvas.create_window(0,0,anchor='nw',window=p)
+        p.bind('<Configure>',lambda e:self.settings_canvas.configure(scrollregion=self.settings_canvas.bbox('all')))
+        self.settings_canvas.bind('<Configure>',lambda e:self.settings_canvas.itemconfigure(window,width=e.width))
+        self.settings_canvas.bind('<MouseWheel>',lambda e:self.settings_canvas.yview_scroll(-int(e.delta/120),'units'))
         f=self.card(p);f.pack(fill='x',pady=(0,12));self.label(f,'Aspetto','CardTitle.TLabel').pack(anchor='w')
         scale=ttk.Frame(f,style='Card.TFrame');scale.pack(fill='x',pady=5);self.label(scale,'Scala interfaccia (al riavvio)','Card.TLabel').pack(side='left')
         self.scale_choice=tk.StringVar(value=f'{self.ui_scale}%');self.scale_box=ttk.Combobox(scale,textvariable=self.scale_choice,values=[f'{i}%' for i in SCALES],state='readonly',width=7);self.scale_box.pack(side='left',padx=8);self.scale_box.bind('<<ComboboxSelected>>',self.change_ui_scale)
@@ -376,7 +386,7 @@ class DashboardUI:
         self.settings_language.pack(anchor='w');self.settings_language.bind('<<ComboboxSelected>>',self.change_language)
         g=self.card(p);g.pack(fill='x')
         self.label(g,'Informazioni','CardTitle.TLabel').pack(anchor='w')
-        self.label(g,'FotoSfoltimento 3.0 · Pietro Morena','Card.TLabel').pack(anchor='w',pady=8)
+        self.label(g,f'FotoSfoltimento {APP_VERSION} · Pietro Morena','Card.TLabel').pack(anchor='w',pady=8)
         self.label(g,'Open source · Licenza MIT','CardMuted.TLabel').pack(anchor='w')
         self.label(g,'Nessuna connessione di rete necessaria.','CardMuted.TLabel').pack(anchor='w',pady=(4,0))
         actions=ttk.Frame(g,style='Card.TFrame');actions.pack(fill='x',pady=8)

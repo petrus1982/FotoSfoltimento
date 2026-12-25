@@ -27,7 +27,7 @@ def main():
     subprocess.run([sys.executable,'-m','unittest','discover','-v'],check=True)
     subprocess.run([sys.executable,'-m','PyInstaller','--noconfirm','--clean','--onefile','--windowed',
         '--name','FotoSfoltimento','--icon','assets/FotoSfoltimento.ico','--version-file','windows_version.txt',
-        '--add-data','assets/logo.png:assets','FotoSfoltimento.py'],check=True)
+        '--add-data','assets/logo.png:assets','--add-data','GUIDE_DEV_IT.txt:.','--add-data','GUIDE_DEV_EN.txt:.','FotoSfoltimento.py'],check=True)
     exe=ROOT/'dist'/'FotoSfoltimento.exe'
     with exe.open('rb') as f:
         assert f.read(2)==b'MZ'; f.seek(0x3c); pe=int.from_bytes(f.read(4),'little'); f.seek(pe); assert f.read(4)==b'PE\x00\x00'
@@ -38,7 +38,7 @@ def main():
     release=ROOT/'release'/f'FotoSfoltimento_{APP_VERSION}_Windows_x64'
     if release.exists(): shutil.rmtree(release)
     release.mkdir(parents=True)
-    for source in [exe,test,ROOT/'LICENSE',ROOT/'THIRD_PARTY_NOTICES.md',ROOT/'Manuale_User_Guide.pdf',ROOT/'README.md',ROOT/'DASHBOARD_3.0.md',ROOT/'DEVELOPMENT_310.md']:
+    for source in [exe,test,ROOT/'LICENSE',ROOT/'THIRD_PARTY_NOTICES.md',ROOT/'Manuale_User_Guide.pdf',ROOT/'README.md',ROOT/'DASHBOARD_3.0.md',ROOT/'DEVELOPMENT_310.md',ROOT/'GUIDE_DEV_IT.txt',ROOT/'GUIDE_DEV_EN.txt']:
         shutil.copy2(source,release/source.name)
     collect_notices(release/'third_party_licenses')
     (release/'SHA256SUMS.txt').write_text(hashlib.sha256(exe.read_bytes()).hexdigest()+'  FotoSfoltimento.exe\n',encoding='ascii')

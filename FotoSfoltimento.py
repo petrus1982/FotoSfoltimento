@@ -381,10 +381,17 @@ class App(DashboardUI, tk.Tk):
     def show_guide(self):
         if self.busy:return
         w=tk.Toplevel(self);w.title(tr('Guida (F1)'));w.geometry('700x485')
-        text=tk.Text(w,wrap='word',padx=12,pady=12,bg=self.colors['card'],fg=self.colors['text']);text.pack(fill='both',expand=True)
-        for line in ('Scegli una cartella, quindi avvia la scansione.','Puoi aggiungere più archivi: scansione in sequenza, confronti separati per archivio.','I duplicati esatti sono verificati con SHA-256. Le similitudini, i ritagli e la qualità sono suggerimenti da controllare.','Il confronto scorrevole e lo zoom permettono di esaminare le due foto.','La quarantena richiede conferma ed è reversibile. Nessuna eliminazione definitiva.','I report PDF e CSV restano sul PC. La verifica degli aggiornamenti è facoltativa e non installa nulla.','Su Windows trascina cartelle o foto nella finestra. Per le foto viene chiesta conferma della cartella; la scansione non parte automaticamente.','Scala interfaccia: dal 100% al 200%, adattata alla dimensione dello schermo al riavvio.','Scorciatoie: Ctrl+O (cartella), Ctrl+Maiusc+O (aggiungi archivio), Ctrl+L (ricerca), Ctrl+A (risultati), Ctrl+PagSu/PagGiù (pagine), F6/Maiusc+F6 (focus), F5 (aggiorna), F1 (guida).'):
-            text.insert('end',tr(line)+'\n\n')
+        w.configure(bg=self.colors['bg']);w.minsize(480,320)
+        panel=ttk.Frame(w,padding=10);panel.pack(fill='both',expand=True)
+        text=tk.Text(panel,wrap='word',padx=12,pady=12,bg=self.colors['card'],fg=self.colors['text'],relief='flat')
+        scrollbar=ttk.Scrollbar(panel,orient='vertical',command=text.yview);scrollbar.pack(side='right',fill='y');text.configure(yscrollcommand=scrollbar.set)
+        text.pack(side='left',fill='both',expand=True)
+        guide=self._resource('GUIDE_DEV_EN.txt' if i18n.LANG=='en' else 'GUIDE_DEV_IT.txt')
+        try:text.insert('end',guide.read_text(encoding='utf-8'))
+        except OSError:text.insert('end',tr('Guida non disponibile. Ripristina il pacchetto completo.'))
         text.configure(state='disabled');w.bind('<Escape>',lambda e:w.destroy())
+        return w
+
     def show_diagnostics(self):
         if self.busy:return
         def work():

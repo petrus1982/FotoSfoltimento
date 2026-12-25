@@ -109,6 +109,8 @@ EN.update({'Scala adattata allo spazio disponibile sullo schermo.': 'Scale adjus
 
 EN.update({'Confronta archivi…': 'Compare archives…', 'Servono almeno due archivi.': 'At least two archives are required.', 'Completa prima la scansione di tutti gli archivi.': 'Complete scanning all archives first.', 'Gruppi identici tra archivi': 'Exact groups across archives', 'File verificati': 'Verified files', 'File modificati o assenti': 'Changed or missing files', 'Seleziona una foto del gruppo.': 'Select a photo from the group.'})
 
+EN['Guida non disponibile. Ripristina il pacchetto completo.']='Help unavailable. Restore the complete package.'
+
 def tr(s):
     if LANG != "en" or not isinstance(s,str): return s
     if s in EN: return EN[s]

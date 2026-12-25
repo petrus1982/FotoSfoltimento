@@ -63,6 +63,11 @@ def run_gui_test(output):
                 app.apply_theme("dark",True);app.update();assert app.theme=="dark" and app_module.load_preferences()["theme"]=="dark"
                 app.apply_theme("light",True);app.update();assert app.theme=="light"
                 result["checks"].append(lang+":startup-and-theme")
+                guide=app.show_guide();guide.update();
+                try:
+                    contents=next(w for w in guide.winfo_children()[0].winfo_children() if w.winfo_class()=='Text').get('1.0','end')
+                    assert ('PRIMA SCANSIONE' if lang=='it' else 'FIRST SCAN') in contents
+                finally:guide.destroy()
                 with patch.object(app_module.messagebox,"askyesno",return_value=True),patch.object(app_module.messagebox,"showinfo"),patch.object(app_module.messagebox,"showerror") as errors,patch.object(app_module.messagebox,"showwarning"):
                     app.navigate("scan");app.set_root(root);app.start();wait_done(app)
                     assert app.complete and app.summary["files"].get()=="2", "Scan failed"
