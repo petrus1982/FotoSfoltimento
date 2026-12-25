@@ -6,11 +6,12 @@ from collections import defaultdict
 from datetime import datetime
 from PIL import Image, ImageOps, ImageStat
 from i18n import tr
+from photo_tools import measure_quality, recommendation_key
 
-VERSION=1
+VERSION=2
 EXT={'.jpg','.jpeg','.png','.webp','.bmp','.gif','.tif','.tiff','.ico','.avif','.heic','.heif','.dng','.cr2','.cr3','.nef','.arw','.raf','.rw2'}
 QUAR='FotoSfoltimento_Quarantena'
-KINDS={'exact':'Identico (SHA-256)','visual':'Somiglianza visiva','crop':'Possibile ritaglio','error':'Non leggibile'}
+KINDS={'exact':'Identico (SHA-256)','visual':'Somiglianza visiva','crop':'Possibile ritaglio','error':'Non leggibile','quality':'Qualità fotografica'}
 try:
     import pillow_heif
     pillow_heif.register_heif_opener()
@@ -43,7 +44,7 @@ def feature(im):
     rgb=ImageStat.Stat(im.resize((16,16)).convert('RGB')).mean
     return [d,ah,[round(x) for x in rgb],round(ImageStat.Stat(gray.resize((32,32))).stddev[0],1)]
 
-def describe(path,check):
+def describe(path,check,include_metrics=False):
     sha=signature(path,check)
     try:
         with Image.open(path) as src:
@@ -58,9 +59,10 @@ def describe(path,check):
             for k in (.80,.60):
                 x,y=im.size; l=round(x*(1-k)/2); t=round(y*(1-k)/2)
                 f.append(feature(im.crop((l,t,x-l,y-t))))
-            return sha,w,h,fmt or '',json.dumps(f),'' if frames==1 else f'{frames} fotogrammi: confrontato solo il primo'
+            result=(sha,w,h,fmt or '',json.dumps(f),'' if frames==1 else f'{frames} fotogrammi: confrontato solo il primo')
+            return (*result,measure_quality(im)) if include_metrics else result
     except (OSError,ValueError,Image.DecompressionBombError) as e:
-        return sha,0,0,'','',str(e)
+        result=(sha,0,0,'','',str(e));return (*result,{}) if include_metrics else result
 
 def dbopen(path):
     c=sqlite3.connect(path,timeout=30); c.row_factory=sqlite3.Row
@@ -69,7 +71,10 @@ def dbopen(path):
     CREATE INDEX IF NOT EXISTS idx_sha ON files(sha);
     CREATE TABLE IF NOT EXISTS pairs(a TEXT,b TEXT,kind TEXT,d INTEGER,details TEXT,PRIMARY KEY(a,b,kind));
     CREATE TABLE IF NOT EXISTS moves(id TEXT PRIMARY KEY,source TEXT,dest TEXT,sha TEXT,status TEXT,at TEXT,reason TEXT);
-    CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY,v TEXT);''')
+    CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY,v TEXT);
+    CREATE TABLE IF NOT EXISTS quality_metrics(path TEXT PRIMARY KEY,metrics TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS idx_pair_kind ON pairs(kind,d);
+    CREATE INDEX IF NOT EXISTS idx_seen ON files(seen);''')
     return c
 
 def cache_path(root,base):
@@ -119,6 +124,7 @@ def build_pairs(c,check,progress,threshold,crops):
     for r in rows:
         if r['sha']: groups[r['sha']].append(r)
     unique=[]; data=[]; exact=0
+    metrics={r['path']:json.loads(r['metrics']) for r in c.execute('SELECT path,metrics FROM quality_metrics')}
     for members in groups.values():
         check(); members.sort(key=quality,reverse=True); keeper=members[0]
         for other in members[1:]:
@@ -131,7 +137,7 @@ def build_pairs(c,check,progress,threshold,crops):
         if fs[0][3]>=3:
             for j,b in enumerate(bands(fs[0][0])): index[j][b].append(i)
     def add(i,j,kind,score,detail):
-        a,b=sorted((unique[i],unique[j]),key=quality,reverse=True)
+        a,b=sorted((unique[i],unique[j]),key=lambda row:recommendation_key(row,metrics),reverse=True)
         c.execute('INSERT OR IGNORE INTO pairs VALUES(?,?,?,?,?)',(a['path'],b['path'],kind,score,detail))
     total=len(unique)
     for i,fs in enumerate(data):
@@ -176,15 +182,16 @@ def scan(root,db,check,progress,threshold=5,crops=True,force=False):
                     c.execute('UPDATE files SET seen=? WHERE path=?',(seen,path)); cached+=1
                     if not old['features']: invalid+=1
                 else:
-                    sha,w,h,fmt,features,note=describe(p,check)
+                    sha,w,h,fmt,features,note,metrics=describe(p,check,include_metrics=True)
                     after=p.stat()
                     if (after.st_size,after.st_mtime_ns)!=(st.st_size,st.st_mtime_ns): raise OSError('File modificato durante la scansione; riprovare')
                     c.execute('INSERT OR REPLACE INTO files VALUES(?,?,?,?,?,?,?,?,?,?,?)',(path,st.st_size,st.st_mtime_ns,sha,w,h,fmt,features,note,seen,VERSION))
+                    c.execute('INSERT OR REPLACE INTO quality_metrics VALUES(?,?)',(path,json.dumps(metrics)))
                     if not features: invalid+=1
             except OSError as e:
-                c.execute('INSERT OR REPLACE INTO files VALUES(?,?,?,?,?,?,?,?,?,?,?)',(path,0,0,'',0,0,'','',str(e),seen,-1)); invalid+=1
+                c.execute('INSERT OR REPLACE INTO files VALUES(?,?,?,?,?,?,?,?,?,?,?)',(path,0,0,'',0,0,'','',str(e),seen,-1));c.execute('DELETE FROM quality_metrics WHERE path=?',(path,)); invalid+=1
             if i%40==0: c.commit(); progress('Analisi file',i+1,total,f'{cached} da archivio · {invalid} non leggibili')
-        c.execute('DELETE FROM files WHERE seen<>?',(seen,)); c.commit()
+        c.execute('DELETE FROM files WHERE seen<>?',(seen,));c.execute('DELETE FROM quality_metrics WHERE path NOT IN (SELECT path FROM files)'); c.commit()
         build_pairs(c,check,progress,threshold,crops)
         c.execute("INSERT OR REPLACE INTO meta VALUES('complete','1')")
         c.execute("INSERT OR REPLACE INTO meta VALUES('warnings',?)",(json.dumps(warnings),)); c.commit()
@@ -258,6 +265,10 @@ def export_report(c,path):
             out.writerow([tr(KINDS[r['kind']]),safe(r['a']),safe(r['b']),safe(tr(r['details'])),tr('Entrambe presenti' if Path(r['a']).is_file() and Path(r['b']).is_file() else 'Almeno una assente')])
         for r in c.execute("SELECT * FROM files WHERE features='' OR note<>''"):
             out.writerow([tr('Non leggibile' if not r['features'] else 'Nota'),safe(r['path']),'',safe(tr(r['note'])),''])
+        for r in c.execute('SELECT path,metrics FROM quality_metrics ORDER BY path'):
+            from photo_tools import QUALITY_LABELS
+            q=json.loads(r['metrics'])
+            if q.get('flags'):out.writerow([tr('Qualità fotografica'),safe(r['path']),'',safe(', '.join(tr(QUALITY_LABELS[k]) for k in q['flags'])),''])
         for r in c.execute('SELECT * FROM moves ORDER BY at'):
             out.writerow([tr('Quarantena'),safe(r['source']),safe(r['dest']),safe(tr(r['reason'])),tr(r['status'])])
         warn=c.execute("SELECT v FROM meta WHERE k='warnings'").fetchone()
