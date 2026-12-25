@@ -1,4 +1,4 @@
-FotoSfoltimento 3.1.0-dev — Guida di sviluppo
+FotoSfoltimento 3.1.0-rc.1 — Guida release candidate
 Versione non pubblicata. La stabile 3.0.0 rimane invariata.
 
 1. PRIMA SCANSIONE
@@ -20,4 +20,4 @@ Esporta PDF/CSV nella cartella che scegli; contengono percorsi locali e devono e
 In Impostazioni scegli Italiano/English e Scala interfaccia 100–200% (effettiva al riavvio, limitata dallo spazio disponibile). Scegli Chiaro, Scuro o Sistema. La pagina Impostazioni è scorrevole. Ctrl+L cerca, Ctrl+A seleziona risultati, Ctrl+PagSu/PagGiù cambia pagina, F6/Maiusc+F6 cambia area, F5 aggiorna, F1 apre questa guida.
 
 7. COLLAUDO WINDOWS 11
-Utilizza copie di prova, non album personali. Controlla entrambe le lingue e i temi, scansione, confronto archivi, esportazione report, quarantena e ripristino; verifica gli hash degli originali. Pacchetti dev non firmati: verifica origine e SHA-256, non aggirare blocchi di sicurezza. Non sovrascrivere l’installazione stabile. Disinstalla soltanto la versione dev e verifica che i file utente rimangano disponibili.
+Utilizza copie di prova, non album personali. Controlla entrambe le lingue e i temi, scansione, confronto archivi, esportazione report, quarantena e ripristino; verifica gli hash degli originali. Pacchetti RC non firmati: verifica origine e SHA-256, non aggirare blocchi di sicurezza. Non sovrascrivere l’installazione stabile. Disinstalla soltanto la release candidate e verifica che i file utente rimangano disponibili.
