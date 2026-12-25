@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-APP_VERSION = "3.0.0"
+APP_VERSION = "3.1.0-dev"
 
 
 def data_directory(platform=None, env=None, home=None):
