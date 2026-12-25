@@ -15,7 +15,7 @@ def fixture(folder):
     return a,b,dark,bright
 
 class DashboardTests(unittest.TestCase):
-    def setUp(self):self.temp=tempfile.TemporaryDirectory();self.base=Path(self.temp.name);self.root=self.base/'photos';self.paths=fixture(self.root);self.db=cache_path(self.root,self.base);self.hashes={p:signature(p) for p in self.paths}
+    def setUp(self):self.temp=tempfile.TemporaryDirectory();self.base=Path(self.temp.name).resolve();self.root=self.base/'photos';self.paths=fixture(self.root);self.db=cache_path(self.root,self.base);self.hashes={p:signature(p) for p in self.paths}
     def tearDown(self):
         for p,h in self.hashes.items():self.assertEqual(signature(p),h)
         self.temp.cleanup()
@@ -63,10 +63,10 @@ class DashboardWindowsGUI(unittest.TestCase):
     def test_dashboard_window(self):
         with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{'LOCALAPPDATA':d}):
             from FotoSfoltimento import App,BASE
-            root=Path(d)/'photos';fixture(root);scan(root,cache_path(root,BASE),lambda:None,lambda *a:None,crops=False)
+            root=Path(d).resolve()/'photos';fixture(root);db=cache_path(root,BASE);scan(root,db,lambda:None,lambda *a:None,crops=False)
             app=App()
             try:
-                app.update();app.set_root(root);app.navigate('results');app.update();self.assertEqual(app.summary['exact'].get(),'1');app.apply_theme('dark');self.assertEqual(app.appearance,'dark');app.apply_theme('light');self.assertEqual(app.appearance,'light')
-                iid=app.tree.get_children()[0];app.tree.selection_set(iid);app.tree.focus(iid);app.selected();app.update();self.assertTrue(all(x is not None for x in app.preview_images));self.assertEqual(str(app.preview),app.panes.panes()[0]);app.select_all();self.assertGreater(len(app.selected_indices),0);app.select_none();self.assertFalse(app.selected_indices)
+                app.update();app.set_root(root);self.assertEqual(app.db,db);app.navigate('results');app.update();self.assertEqual(app.summary['exact'].get(),'1');app.apply_theme('dark');self.assertEqual(app.appearance,'dark');app.apply_theme('light');self.assertEqual(app.appearance,'light')
+                iid=app.tree.get_children()[0];app.tree.selection_set(iid);app.tree.focus(iid);app.selected();app.update();self.assertTrue(all(x is not None for x in app.preview_images));self.assertEqual(str(app.preview),str(app.panes.panes()[0]));app.select_all();self.assertGreater(len(app.selected_indices),0);app.select_none();self.assertFalse(app.selected_indices)
             finally:app.destroy()
 if __name__=='__main__':unittest.main()
