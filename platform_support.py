@@ -13,7 +13,7 @@ def data_directory(platform=None, env=None, home=None):
     home = Path.home() if home is None else Path(home)
     if platform != "win32":
         raise OSError("FotoSfoltimento requires Windows.")
-    return Path(env.get("LOCALAPPDATA") or home / "AppData" / "Local") / "FotoSfoltimento"
+    return Path(env.get("LOCALAPPDATA") or home / "AppData" / "Local") / "FotoSfoltimento-dev"
 
 
 def open_directory(path):

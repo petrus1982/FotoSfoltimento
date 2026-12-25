@@ -266,6 +266,7 @@ class DashboardUI:
         self.add_archive_btn=ttk.Button(source,text=tr('Aggiungi archivio…'),command=self.add_archive);self.add_archive_btn.pack(fill='x',pady=3)
         self.archives_box=ttk.Combobox(source,textvariable=self.archive_choice,values=[],state='readonly',width=22);self.archives_box.pack(fill='x',pady=3);self.archives_box.bind('<<ComboboxSelected>>',self.switch_archive)
         self.all_archives_check=ttk.Checkbutton(source,text=tr('Scansiona tutti gli archivi'),variable=self.scan_all,style='Card.TCheckbutton');self.all_archives_check.pack(anchor='w',pady=3)
+        self.cross_btn=ttk.Button(source,text=tr('Confronta archivi…'),command=self.cross_archives);self.cross_btn.pack(fill='x',pady=3)
         self.scan_btn=ttk.Button(source,text=tr('Avvia / riprendi scansione'),style='Accent.TButton',command=self.start);self.scan_btn.pack(fill='x',pady=(5,0))
         options=self.card(right);options.pack(fill='x',pady=(0,12));self.label(options,'Opzioni di scansione','CardTitle.TLabel').pack(anchor='w')
         self.label(options,'Sensibilità visiva:','CardMuted.TLabel').pack(anchor='w',pady=(12,4))

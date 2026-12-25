@@ -64,6 +64,7 @@ class BulkTest(unittest.TestCase):
         rows=[self.row('missing','b'),self.row('a','b'),self.row('a','b','crop')]
         jobs,skipped=plan_bulk(rows,lambda p:p!='missing')
         self.assertEqual(jobs,[('b','a','visual')]); self.assertEqual(skipped,2)
+    @unittest.skipUnless(__import__("sys").platform=="win32", "Windows desktop application module required")
     def test_selection_across_pages(self):
         from FotoSfoltimento import App
         class Tree:
@@ -88,3 +89,4 @@ class BulkTest(unittest.TestCase):
         f.select_none(); self.assertEqual(f.selected_rows(),[])
 
 if __name__=='__main__': unittest.main(verbosity=2)
+

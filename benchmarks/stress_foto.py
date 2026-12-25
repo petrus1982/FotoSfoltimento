@@ -22,4 +22,4 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent,prefix='foto-') as tm
     assert c.execute("SELECT COUNT(*) FROM files").fetchone()[0]==n;c.close()
     assert sum(1 for _ in root.rglob('*.png'))==n
     original=hashlib.sha256(data).hexdigest();assert all(signature(p)==original for p in root.rglob('*.png'))
-    print('PASS',result[:3],'pairs',n-1,'seconds',round(elapsed,2),'peak process RSS KiB'.getrusage(resource.RUSAGE_SELF).ru_maxrss,flush=True)
+    print('PASS',result[:3],'pairs',n-1,'seconds',round(elapsed,2),'peak process RSS KiB',peak_rss(),flush=True)

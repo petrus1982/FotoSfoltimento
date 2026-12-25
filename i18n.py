@@ -107,6 +107,8 @@ EN.update({'Trascina cartelle o fotografie qui': 'Drop folders or photos here', 
 
 EN.update({'Scala adattata allo spazio disponibile sullo schermo.': 'Scale adjusted to fit the available screen space.', 'Su Windows trascina cartelle o foto nella finestra. Per le foto viene chiesta conferma della cartella; la scansione non parte automaticamente.': 'On Windows, drop folders or photos into the window. Photo parent folders require confirmation; scanning does not start automatically.', 'Scala interfaccia: dal 100% al 200%, adattata alla dimensione dello schermo al riavvio.': 'Interface scale: 100% to 200%, adjusted to screen size on restart.', 'Scorciatoie: Ctrl+O (cartella), Ctrl+Maiusc+O (aggiungi archivio), Ctrl+L (ricerca), Ctrl+A (risultati), Ctrl+PagSu/PagGiù (pagine), F6/Maiusc+F6 (focus), F5 (aggiorna), F1 (guida).': 'Shortcuts: Ctrl+O (folder), Ctrl+Shift+O (add archive), Ctrl+L (search), Ctrl+A (results), Ctrl+PageUp/PageDown (pages), F6/Shift+F6 (focus), F5 (refresh), F1 (help).'})
 
+EN.update({'Confronta archivi…': 'Compare archives…', 'Servono almeno due archivi.': 'At least two archives are required.', 'Completa prima la scansione di tutti gli archivi.': 'Complete scanning all archives first.', 'Gruppi identici tra archivi': 'Exact groups across archives', 'File verificati': 'Verified files', 'File modificati o assenti': 'Changed or missing files', 'Seleziona una foto del gruppo.': 'Select a photo from the group.'})
+
 def tr(s):
     if LANG != "en" or not isinstance(s,str): return s
     if s in EN: return EN[s]

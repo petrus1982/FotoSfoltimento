@@ -56,7 +56,7 @@ class App(DashboardUI, tk.Tk):
     def controls(self):
         ready=bool(self.db) and not self.busy
         for w in [self.scan_btn,self.report_btn,self.bulk_btn,self.select_btn,self.all_btn,self.none_btn,self.restore_btn,self.left_btn,self.right_btn,self.open_btn,self.groups_btn,self.wipe_btn]: w.configure(state='normal' if ready else 'disabled')
-        for w in [self.pick,self.cropcheck,self.forcecheck,self.hidecheck,self.gridcheck,self.qpreviewcheck,self.search_entry,self.add_archive_btn,self.all_archives_check,self.updates_btn,self.help_btn,self.diag_btn]:w.configure(state='disabled' if self.busy else 'normal')
+        for w in [self.pick,self.cropcheck,self.forcecheck,self.hidecheck,self.gridcheck,self.qpreviewcheck,self.search_entry,self.add_archive_btn,self.all_archives_check,self.cross_btn,self.updates_btn,self.help_btn,self.diag_btn]:w.configure(state='disabled' if self.busy else 'normal')
         for w in [self.language_box,self.settings_language,self.combo,self.filterbox,self.archives_box,self.scale_box]:w.configure(state='disabled' if self.busy else 'readonly')
         for b in self.nav_buttons.values():b.configure(state='disabled' if self.busy else 'normal')
         scanning=self.busy and self.work_type=='scan'
@@ -313,21 +313,46 @@ class App(DashboardUI, tk.Tk):
         if not p.is_dir(): messagebox.showinfo(tr('Quarantena'),tr('Non è ancora presente una cartella di quarantena.'));return
         try: open_directory(p)
         except OSError as e: messagebox.showerror(tr('Errore'),str(e))
+    def cross_archives(self):
+        if self.busy:return
+        if len(self.archives)<2:messagebox.showinfo(tr('Confronta archivi…'),tr('Servono almeno due archivi.'));return
+        target=filedialog.asksaveasfilename(title=tr('Confronta archivi…'),defaultextension='.csv',initialfile='Confronto_archivi.csv',filetypes=[('CSV','*.csv')])
+        if not target:return
+        from archive_compare import exact_archive_report
+        roots=list(self.archives)
+        def work():
+            groups,rows,skipped=exact_archive_report(roots,BASE,target,self.check)
+            return f"{tr('Gruppi identici tra archivi')}: {groups}\n{tr('File verificati')}: {rows}\n{tr('File modificati o assenti')}: {skipped}\n{target}"
+        self.run('report',work)
+
     def show_groups(self):
         if self.busy or not self.db:return
         c=dbopen(self.db)
         try:groups=similarity_groups(c.execute('SELECT a,b,kind FROM pairs'))
         finally:c.close()
-        w=tk.Toplevel(self);w.title(tr('Gruppi di foto'));w.geometry('850x560');frame=ttk.Frame(w,padding=12);frame.pack(fill='both',expand=True)
-        self.label(frame,'Gruppi collegati da confronti: non tutte le foto sono necessariamente identiche.',wraplength=790).pack(anchor='w')
+        w=tk.Toplevel(self);w.title(tr('Gruppi di foto'));w.geometry('980x620');frame=ttk.Frame(w,padding=12);frame.pack(fill='both',expand=True)
+        self.label(frame,'Gruppi collegati da confronti: non tutte le foto sono necessariamente identiche.',wraplength=900).pack(anchor='w')
         self.label(frame,'Visualizzazione limitata ai primi 250 gruppi. Nessuno spostamento da questa schermata.').pack(anchor='w')
-        tree=ttk.Treeview(frame,columns=('count',),show='tree headings');tree.heading('#0',text=tr('Gruppo / percorso'));tree.heading('count',text=tr('Foto'));tree.column('count',width=70,stretch=False);tree.column('#0',width=690)
-        scroll=ttk.Scrollbar(frame,orient='vertical',command=tree.yview);tree.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');tree.pack(fill='both',expand=True)
+        panes=ttk.Panedwindow(frame,orient='horizontal');panes.pack(fill='both',expand=True,pady=8)
+        nav=ttk.Frame(panes);preview=ttk.Frame(panes,padding=6);panes.add(nav,weight=2);panes.add(preview,weight=1)
+        tree=ttk.Treeview(nav,columns=('count',),show='tree headings');tree.heading('#0',text=tr('Gruppo / percorso'));tree.heading('count',text=tr('Foto'));tree.column('count',width=70,stretch=False);tree.column('#0',width=380)
+        scroll=ttk.Scrollbar(nav,orient='vertical',command=tree.yview);tree.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');tree.pack(fill='both',expand=True)
+        image=ttk.Label(preview,style='Photo.TLabel',anchor='center',text=tr('Seleziona una foto del gruppo.'));image.pack(fill='both',expand=True)
+        details=ttk.Label(preview,wraplength=300);details.pack(fill='x',pady=6);members={}
         for i,group in enumerate(groups[:250],1):
             parent=tree.insert('','end',text=f'{tr("Gruppo")} {i}',values=(len(group),))
-            for path in group[:200]:tree.insert(parent,'end',text=path)
+            for path in group[:200]:
+                item=tree.insert(parent,'end',text=Path(path).name);members[item]=path
             if len(group)>200:tree.insert(parent,'end',text=tr('Altri file non mostrati.'))
-        w.bind('<Escape>',lambda e:w.destroy())
+        def select(event=None):
+            selected=tree.selection();path=members.get(selected[0]) if selected else None;image.configure(image='',text=tr('Seleziona una foto del gruppo.'));image.ref=None;details.configure(text='')
+            if path:
+                details.configure(text=path)
+                try:
+                    with Image.open(path) as src:
+                        src.draft('RGB',(900,750));im=ImageOps.exif_transpose(src);im.thumbnail((340,400));image.ref=ImageTk.PhotoImage(im.convert('RGB'));image.configure(image=image.ref,text='')
+                except (OSError,ValueError,Image.DecompressionBombError):image.configure(text=tr('Anteprima non disponibile'))
+        tree.bind('<<TreeviewSelect>>',select);w.bind('<Escape>',lambda e:w.destroy())
     def report(self):
         if self.busy or not self.db:return
         p=filedialog.asksaveasfilename(title=tr('Esporta report'),defaultextension='.pdf',initialfile='FotoSfoltimento_report.pdf',filetypes=[('PDF','*.pdf'),('CSV','*.csv')]);

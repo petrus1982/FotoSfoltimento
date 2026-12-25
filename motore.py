@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Pietro Morena. SPDX-License-Identifier: MIT
 """Motore locale di FotoSfoltimento. Non effettua accessi alla rete."""
-import csv, hashlib, json, os, sqlite3, uuid, traceback
+import csv, hashlib, json, os, sqlite3, uuid, traceback, math
 from pathlib import Path
 from collections import defaultdict
 from itertools import groupby
@@ -9,9 +9,11 @@ from PIL import Image, ImageOps, ImageStat
 from i18n import tr
 from photo_tools import measure_quality, recommendation_key
 
-VERSION=2
+VERSION=3
 EXT={'.jpg','.jpeg','.png','.webp','.bmp','.gif','.tif','.tiff','.ico','.avif','.heic','.heif','.dng','.cr2','.cr3','.nef','.arw','.raf','.rw2'}
-QUAR='FotoSfoltimento_Quarantena'
+QUAR='FotoSfoltimento_Quarantena_dev'
+QUAR_DIRS={QUAR.casefold(),'fotosfoltimento_quarantena'}
+CROP_FRACTIONS=(.9,.8,.7,.6)
 KINDS={'exact':'Identico (SHA-256)','visual':'Somiglianza visiva','crop':'Possibile ritaglio','error':'Non leggibile','quality':'Qualità fotografica'}
 try:
     import pillow_heif
@@ -43,7 +45,15 @@ def feature(im):
     a=pixel_values(gray.resize((8,8),Image.Resampling.LANCZOS)); avg=sum(a)/64
     ah=bits(x>avg for x in a)
     rgb=ImageStat.Stat(im.resize((16,16)).convert('RGB')).mean
-    return [d,ah,[round(x) for x in rgb],round(ImageStat.Stat(gray.resize((32,32))).stddev[0],1)]
+    # A coarse spatial signature rejects lookalikes with similar perceptual
+    # hashes but different colour placement. Relative luminance tolerates
+    # reasonable exposure changes; aspect ratio rejects incompatible layouts.
+    grid=im.resize((4,4),Image.Resampling.BOX).convert('RGB')
+    colors=[list(v) for v in pixel_values(grid)]
+    lum=[.299*r+.587*g+.114*b for r,g,b in colors];mean=sum(lum)/16
+    sd=max(8,(sum((v-mean)**2 for v in lum)/16)**.5)
+    layout=[round((v-mean)/sd,2) for v in lum]
+    return [d,ah,[round(x) for x in rgb],round(ImageStat.Stat(gray.resize((32,32))).stddev[0],1),layout,colors,round(math.log(im.width/im.height),4)]
 
 def describe(path,check,include_metrics=False,known_sha=None):
     sha=signature(path,check) if known_sha is None else known_sha
@@ -51,13 +61,18 @@ def describe(path,check,include_metrics=False,known_sha=None):
         with Image.open(path) as src:
             fmt=src.format; frames=getattr(src,'n_frames',1)
             # Render first frame only. Full pixel decode detects many broken files.
-            im=ImageOps.exif_transpose(src); im.load(); w,h=im.size
+            w,h=src.size
+            if src.getexif().get(274) in (5,6,7,8):w,h=h,w
+            # JPEG supports bounded decoder downsampling; retain original
+            # dimensions and still decode the compressed stream for validation.
+            if fmt=='JPEG':src.draft('RGB',(1536,1536))
+            im=ImageOps.exif_transpose(src); im.load()
             if im.mode in ('RGBA','LA') or 'transparency' in im.info:
                 rgba=im.convert('RGBA'); base=Image.new('RGBA',rgba.size,'white'); base.alpha_composite(rgba); im=base.convert('RGB')
             else: im=im.convert('RGB')
             im.thumbnail((768,768),Image.Resampling.LANCZOS)
             f=[feature(im)]
-            for k in (.80,.60):
+            for k in CROP_FRACTIONS:
                 x,y=im.size; l=round(x*(1-k)/2); t=round(y*(1-k)/2)
                 f.append(feature(im.crop((l,t,x-l,y-t))))
             result=(sha,w,h,fmt or '',json.dumps(f),'' if frames==1 else f'{frames} fotogrammi: confrontato solo il primo')
@@ -84,7 +99,7 @@ def cache_path(root,base):
 
 def walk(root,onerror):
     for folder, dirs, names in os.walk(root,followlinks=False,onerror=onerror):
-        dirs[:]=[d for d in dirs if d.casefold()!=QUAR.casefold() and not is_link(Path(folder)/d)]
+        dirs[:]=[d for d in dirs if d.casefold() not in QUAR_DIRS and not is_link(Path(folder)/d)]
         for name in names:
             p=Path(folder)/name
             if p.suffix.lower() in EXT and not is_link(p): yield p
@@ -106,8 +121,13 @@ def compare(a,b,threshold):
     if min(a[3],b[3])<3: return None
     d=(a[0]^b[0]).bit_count(); ad=(a[1]^b[1]).bit_count()
     col=sum(abs(x-y) for x,y in zip(a[2],b[2]))/3
-    if d<=threshold and ad<=threshold+5 and col<=55: return (d,ad,round(col,1))
-    return None
+    if d>threshold or ad>threshold+5 or col>55:return None
+    if len(a)<7 or len(b)<7:return None
+    if abs(a[6]-b[6])>.12+threshold*.025:return None
+    shape=sum(abs(x-y) for x,y in zip(a[4],b[4]))/16
+    spatial=sum(abs(x-y) for p,q in zip(a[5],b[5]) for x,y in zip(p,q))/48
+    if shape>.25+.06*threshold or spatial>27+4*threshold:return None
+    return (d,ad,round(col,1))
 
 def bands(h): return [(h>>(16*j))&65535 for j in range(4)]
 def candidate_ids(index,h,threshold):
@@ -170,7 +190,7 @@ def build_pairs(c,check,progress,threshold,crops):
                     score=compare(feat,data[j][0],threshold)
                     if score is not None and (best is None or (*score,j,n)<best): best=(*score,j,n)
             if best:
-                d,a,col,j,n=best; add(i,j,'crop',d,f'Ritaglio centrale {80 if n==1 else 60}%; dHash {d}/64; confronto da verificare')
+                d,a,col,j,n=best; add(i,j,'crop',d,f'Ritaglio centrale {round(CROP_FRACTIONS[n-1]*100)}%; dHash {d}/64; confronto da verificare')
         if i%100==0: c.commit(); progress('Confronto visivo',i,total,f'{exact} copie identiche trovate')
     c.commit(); progress('Confronto visivo',total,total,'Confronto completato')
 

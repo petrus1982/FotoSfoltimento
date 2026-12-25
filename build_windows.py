@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parent
 
 def collect_notices(dest):
     dest.mkdir(parents=True,exist_ok=True)
-    for name in ('Pillow','pyinstaller','pyinstaller-hooks-contrib','altgraph','packaging','pefile','pywin32-ctypes'):
+    for name in ('Pillow','pyinstaller','pyinstaller-hooks-contrib','altgraph','packaging','pefile','pywin32-ctypes','reportlab','charset-normalizer'):
         try: d=distribution(name)
         except Exception: continue
         for f in d.files or ():
@@ -38,7 +38,7 @@ def main():
     release=ROOT/'release'/f'FotoSfoltimento_{APP_VERSION}_Windows_x64'
     if release.exists(): shutil.rmtree(release)
     release.mkdir(parents=True)
-    for source in [exe,test,ROOT/'LICENSE',ROOT/'THIRD_PARTY_NOTICES.md',ROOT/'Manuale_User_Guide.pdf',ROOT/'README.md',ROOT/'DASHBOARD_3.0.md']:
+    for source in [exe,test,ROOT/'LICENSE',ROOT/'THIRD_PARTY_NOTICES.md',ROOT/'Manuale_User_Guide.pdf',ROOT/'README.md',ROOT/'DASHBOARD_3.0.md',ROOT/'DEVELOPMENT_310.md']:
         shutil.copy2(source,release/source.name)
     collect_notices(release/'third_party_licenses')
     (release/'SHA256SUMS.txt').write_text(hashlib.sha256(exe.read_bytes()).hexdigest()+'  FotoSfoltimento.exe\n',encoding='ascii')
@@ -46,3 +46,4 @@ def main():
     shutil.make_archive(str(release),'zip',release)
     print(f'Build verified: {release}.zip')
 if __name__=='__main__': main()
+
