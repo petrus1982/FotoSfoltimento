@@ -1,4 +1,4 @@
-FotoSfoltimento 3.1.0-dev — Development guide
+FotoSfoltimento 3.1.0-rc.1 — Release candidate guide
 Unpublished version. Stable 3.0.0 remains unchanged.
 
 1. FIRST SCAN
