@@ -83,6 +83,22 @@ def run_gui_test(output):
                     app.navigate("settings");app.update();assert app.active_page=="settings"
                     assert not errors.called, str(errors.call_args)
                     result["checks"].append(lang+":scan-search-grid-move-restore-history")
+                    # Exercise the new cross-archive command in the frozen UI.
+                    other=base/("other-"+lang);other.mkdir();shutil.copyfile(root/"a.png",other/"copy.png")
+                    from motore import scan,cache_path,signature
+                    scan(other,cache_path(other,base),lambda:None,lambda *a:None,crops=False)
+                    app.set_root(other);app.set_root(root)
+                    before={p:signature(p) for p in (root/"a.png",root/"b.png",other/"copy.png")}
+                    report=base/("cross-"+lang+".csv")
+                    with patch.object(app_module.filedialog,"asksaveasfilename",return_value=str(report)):
+                        app.cross_archives();wait_done(app)
+                    assert report.is_file() and len(report.read_text(encoding="utf-8-sig").splitlines())==4
+                    assert before=={p:signature(p) for p in before}
+                    assert not errors.called, str(errors.call_args)
+                    result["checks"].append(lang+":cross-archive-exact-report")
+                    # Reset archive list for the next language fixture.
+                    app.archives=[];app.preferences["archives"]=[];app.preferences.pop("root",None)
+                    app_module.save_preferences(app.preferences)
                 app.after_cancel(app.poll_timer);app.destroy();app=None
         result["passed"]=True
     except Exception:
@@ -95,3 +111,4 @@ def run_gui_test(output):
         app_module.BASE=original_base
         Path(output).write_text(json.dumps(result,indent=2),encoding="utf-8")
     return 0 if result["passed"] else 1
+

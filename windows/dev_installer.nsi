@@ -25,6 +25,14 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Pietro Morena"
 !insertmacro MUI_LANGUAGE "Italian"
 Function .onInit
   !insertmacro MUI_LANGDLL_DISPLAY
+  FindWindow $0 "" "FotoSfoltimento 3.1 • Archivio fotografico"
+  StrCmp $0 0 +3
+  MessageBox MB_ICONSTOP "Close the development version / Chiudi la versione di sviluppo."
+  Abort
+  FindWindow $0 "" "FotoSfoltimento 3.1 • Photo archive"
+  StrCmp $0 0 +3
+  MessageBox MB_ICONSTOP "Close the development version / Chiudi la versione di sviluppo."
+  Abort
   IfFileExists "$INSTDIR\*.*" 0 ok
   IfFileExists "$INSTDIR\FotoSfoltimento-dev.install-marker" ok 0
   MessageBox MB_ICONSTOP "Unrecognized folder / Cartella non riconosciuta."
@@ -53,6 +61,14 @@ Function un.onInit
   !insertmacro MUI_UNGETLANGUAGE
 FunctionEnd
 Section "Uninstall"
+  FindWindow $0 "" "FotoSfoltimento 3.1 • Archivio fotografico"
+  StrCmp $0 0 +3
+  MessageBox MB_ICONSTOP "Close the development version / Chiudi la versione di sviluppo."
+  Abort
+  FindWindow $0 "" "FotoSfoltimento 3.1 • Photo archive"
+  StrCmp $0 0 +3
+  MessageBox MB_ICONSTOP "Close the development version / Chiudi la versione di sviluppo."
+  Abort
   IfFileExists "$INSTDIR\FotoSfoltimento-dev.install-marker" +3 0
   MessageBox MB_ICONSTOP "Unrecognized folder / Cartella non riconosciuta."
   Abort
