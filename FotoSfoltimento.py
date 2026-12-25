@@ -9,12 +9,13 @@ from i18n import tr, set_language, system_language
 import i18n
 from platform_support import data_directory, open_directory, APP_VERSION
 from dashboard_ui import DashboardUI, fmt_int, fmt_bytes, filter_rows
+from photo_tools import QUALITY_LABELS, normalize_roots, similarity_groups, export_pdf
 
 BASE=data_directory()
 UI_FONT='Segoe UI'
 BASE.mkdir(parents=True,exist_ok=True)
 BG='#f4f6f9'; DARK='#17324d'; ACCENT='#176d75'; MUTED='#637284'
-FILTERS={'Tutti i confronti':'all','Duplicati esatti':'exact','Somiglianze visive':'visual','Possibili ritagli':'crop','Non leggibili / note':'error','Quarantena':'moves'}
+FILTERS={'Tutti i confronti':'all','Duplicati esatti':'exact','Somiglianze visive':'visual','Possibili ritagli':'crop','Non leggibili / note':'error','Possibile sfocatura':'blur','Possibile sottoesposizione':'dark','Possibile sovraesposizione':'bright','Quarantena':'moves'}
 
 def load_preferences():
     try:
@@ -33,30 +34,48 @@ class App(DashboardUI, tk.Tk):
         set_language(self.preferences.get('language',system_language()))
         self.restart_language=False
         self.filters={tr(label):key for label,key in FILTERS.items()}
-        self.title(tr('FotoSfoltimento 3.0 • Archivio fotografico')); self.geometry(f'{min(1440,self.winfo_screenwidth()-35)}x{min(900,self.winfo_screenheight()-75)}'); self.minsize(min(1080,self.winfo_screenwidth()-35),min(680,self.winfo_screenheight()-75)); self.theme=self.preferences.get('theme','light'); self.page_size=300; self.all_rows=[]; self.complete=False
+        self.title(tr('FotoSfoltimento 3.1 • Archivio fotografico')); self.geometry(f'{min(1440,self.winfo_screenwidth()-35)}x{min(900,self.winfo_screenheight()-75)}'); self.minsize(min(1080,self.winfo_screenwidth()-35),min(680,self.winfo_screenheight()-75)); self.theme=self.preferences.get('theme','auto'); self.page_size=300; self.all_rows=[]; self.complete=False
         self.rootpath=None; self.db=None; self.busy=False; self.pause=threading.Event(); self.stop=threading.Event(); self.events=queue.Queue(); self.rows=[]; self.selected_indices=set(); self.page=0; self.photos=[]; self.current=None
-        self.folder=tk.StringVar(value=tr('Nessuna cartella selezionata')); self.status=tk.StringVar(value=tr('Seleziona la cartella contenente le fotografie.')); self.info=tk.StringVar(value=tr('Nessuna scansione')); self.stage=tk.StringVar(value=tr('In attesa')); self.filter=tk.StringVar(value=tr('Tutti i confronti')); self.sensitivity=tk.StringVar(value=tr('Equilibrata (5)')); self.crops=tk.BooleanVar(value=True); self.force=tk.BooleanVar(value=False); self.pageinfo=tk.StringVar(); self.selectioninfo=tk.StringVar(value=tr("0 selezionati")); self.detail=tk.StringVar(value=tr('Seleziona un confronto per esaminare le due foto.')); self.include=tk.BooleanVar(value=False)
+        self.archives=[];self.archive_choice=tk.StringVar();self.scan_all=tk.BooleanVar(value=False);self.folder=tk.StringVar(value=tr('Nessuna cartella selezionata')); self.status=tk.StringVar(value=tr('Seleziona la cartella contenente le fotografie.')); self.info=tk.StringVar(value=tr('Nessuna scansione')); self.stage=tk.StringVar(value=tr('In attesa')); self.filter=tk.StringVar(value=tr('Tutti i confronti')); self.sensitivity=tk.StringVar(value=tr('Equilibrata (5)')); self.crops=tk.BooleanVar(value=True); self.force=tk.BooleanVar(value=False); self.pageinfo=tk.StringVar(); self.selectioninfo=tk.StringVar(value=tr("0 selezionati")); self.detail=tk.StringVar(value=tr('Seleziona un confronto per esaminare le due foto.')); self.include=tk.BooleanVar(value=False)
         self.style=ttk.Style(self)
-        self.make_ui(); self.protocol('WM_DELETE_WINDOW',self.close); self.poll_timer=self.after(100,self.poll)
+        self.make_ui(); self.bind("<F1>",lambda e:self.show_guide());self.bind("<Control-o>",lambda e:self.choose() if not self.busy else None);self.bind("<F5>",lambda e:self.refresh()); self.protocol('WM_DELETE_WINDOW',self.close); self.poll_timer=self.after(100,self.poll);self.theme_timer=self.after(4000,self.check_system_theme)
         try:
             saved=self.preferences; p=Path(saved['root']);
+            for path in saved.get('archives',[]):
+                try:self.archives=normalize_roots([*self.archives,path])
+                except (OSError,ValueError):pass
             if p.is_dir(): self.set_root(p)
         except Exception: pass
     def _resource(self,name): return resource(name)
     def _save_preferences(self): save_preferences(self.preferences)
     def controls(self):
         ready=bool(self.db) and not self.busy
-        for w in [self.scan_btn,self.report_btn,self.bulk_btn,self.select_btn,self.all_btn,self.none_btn,self.restore_btn,self.left_btn,self.right_btn,self.open_btn]: w.configure(state='normal' if ready else 'disabled')
-        for w in [self.pick,self.cropcheck,self.forcecheck,self.hidecheck,self.gridcheck,self.qpreviewcheck,self.search_entry]:w.configure(state='disabled' if self.busy else 'normal')
-        for w in [self.language_box,self.settings_language,self.combo,self.filterbox]:w.configure(state='disabled' if self.busy else 'readonly')
+        for w in [self.scan_btn,self.report_btn,self.bulk_btn,self.select_btn,self.all_btn,self.none_btn,self.restore_btn,self.left_btn,self.right_btn,self.open_btn,self.groups_btn,self.wipe_btn]: w.configure(state='normal' if ready else 'disabled')
+        for w in [self.pick,self.cropcheck,self.forcecheck,self.hidecheck,self.gridcheck,self.qpreviewcheck,self.search_entry,self.add_archive_btn,self.all_archives_check,self.updates_btn,self.help_btn,self.diag_btn]:w.configure(state='disabled' if self.busy else 'normal')
+        for w in [self.language_box,self.settings_language,self.combo,self.filterbox,self.archives_box]:w.configure(state='disabled' if self.busy else 'readonly')
         for b in self.nav_buttons.values():b.configure(state='disabled' if self.busy else 'normal')
         scanning=self.busy and self.work_type=='scan'
         self.pause_btn.configure(state='normal' if scanning else 'disabled'); self.stop_btn.configure(state='normal' if scanning else 'disabled')
     def choose(self):
         p=filedialog.askdirectory(title=tr('Seleziona l’archivio fotografico'));
         if p: self.set_root(Path(p))
+    def add_archive(self):
+        if self.busy:return
+        p=filedialog.askdirectory(title=tr('Aggiungi archivio…'))
+        if p:
+            try:self.archives=normalize_roots([*self.archives,p]);self.set_root(Path(p))
+            except (OSError,ValueError) as e:messagebox.showerror(tr('Errore'),str(e))
+    def switch_archive(self,event=None):
+        if not self.busy and self.archive_choice.get():self.set_root(Path(self.archive_choice.get()))
     def set_root(self,p):
-        self.rootpath=p.resolve(); self.db=cache_path(self.rootpath,BASE); self.folder.set(str(self.rootpath)); self.preferences.update(root=str(self.rootpath),language=i18n.LANG); save_preferences(self.preferences); self.refresh(); self.controls()
+        if self.busy:return
+        p=p.resolve();self.rootpath=p;self.db=cache_path(p,BASE)
+        if p not in self.archives:
+            # Choosing a single folder may intentionally reset an overlapping list.
+            try:self.archives=normalize_roots([*self.archives,p])
+            except ValueError:self.archives=[p]
+        self.archives_box.configure(values=[str(x) for x in self.archives]);self.archive_choice.set(str(p));self.folder.set(str(p))
+        self.preferences.update(root=str(p),archives=[str(x) for x in self.archives],language=i18n.LANG);save_preferences(self.preferences);self.refresh();self.controls()
     def change_language(self,event=None):
         if self.busy: return
         lang='it' if self.language_choice.get()=='Italiano' else 'en'
@@ -80,7 +99,15 @@ class App(DashboardUI, tk.Tk):
         if not self.rootpath or self.busy: return
         self.navigate('scan')
         threshold=int(self.sensitivity.get()[-2]); crops=self.crops.get(); force=self.force.get(); root=self.rootpath; db=self.db
-        self.run('scan',lambda:scan(root,db,self.check,lambda *x:self.emit('progress',*x),threshold,crops,force))
+        roots=list(self.archives) if self.scan_all.get() else [root]
+        def work():
+            total=cached=invalid=0;warnings=[]
+            for i,archive in enumerate(roots,1):
+                self.check()
+                r=scan(archive,cache_path(archive,BASE),self.check,lambda phase,n,total,msg:self.emit('progress',phase,n,total,f'{i}/{len(roots)} · {archive.name} · {msg}'),threshold,crops,force)
+                total+=r[0];cached+=r[1];invalid+=r[2];warnings.extend(r[3])
+            return total,cached,invalid,warnings
+        self.run('scan',work)
     def toggle_pause(self):
         if self.pause.is_set():
             if self._paused_at is not None:
@@ -134,6 +161,11 @@ class App(DashboardUI, tk.Tk):
             self.info.set(tr(f'{n:,} file  •  {counts.get("exact",0):,} identici  •  {counts.get("visual",0):,} visivi  •  {counts.get("crop",0):,} ritagli  •  {bad:,} non leggibili  •  {len(moves):,} in quarantena'.replace(',','.'))+(tr('  •  Risultati parziali') if not self.complete else ''))
             kind=self.filters.get(self.filter.get(),'all')
             if kind=='error': self.all_rows=[dict(r) for r in c.execute("SELECT path AS a,'' AS b,'error' AS kind,note AS details,w AS aw,h AS ah,size AS asize, features='' AS unreadable,sha FROM files WHERE features='' OR note<>'' ORDER BY path")]
+            elif kind in QUALITY_LABELS:
+                self.all_rows=[]
+                for r in c.execute('SELECT f.path,f.w,f.h,f.size,q.metrics FROM files f JOIN quality_metrics q ON f.path=q.path ORDER BY f.path'):
+                    metrics=json.loads(r['metrics'])
+                    if kind in metrics.get('flags',[]) and r['path'] in present:self.all_rows.append(dict(a=r['path'],b='',kind='quality',quality_kind=kind,details=tr(QUALITY_LABELS[kind]),aw=r['w'],ah=r['h'],asize=r['size']))
             elif kind=='moves': self.all_rows=moves_data if self.view_mode=='history' else moves
             else:
                 self.all_rows=[dict(r) for r in pair_rows(c,kind)]
@@ -167,6 +199,7 @@ class App(DashboardUI, tk.Tk):
         self.sync_selection(); self.page=max(0,min(self.page+d,max(0,(len(self.rows)-1)//self.page_size))); self.render_page(); self.clear_preview()
     def clear_preview(self):
         self.current=None; self.photos=[];self.preview_images=[None,None]; self.zoom=1
+        for b in (self.left_btn,self.right_btn,self.wipe_btn):b.configure(state='disabled')
         self.detail.set(tr('Seleziona un confronto per esaminare le due foto.'))
         for label,desc in zip(self.labels,self.descriptions): label.configure(image='',text=tr('Nessuna anteprima')); desc.configure(text='')
     def selected(self,e=None):
@@ -192,6 +225,8 @@ class App(DashboardUI, tk.Tk):
             elif path: label.configure(text=tr('File non presente'))
             desc.configure(text=size+path)
         self.render_previews()
+        comparable=r['kind'] in ('exact','visual','crop')
+        for b in (self.left_btn,self.right_btn,self.wipe_btn):b.configure(state='normal' if comparable else 'disabled')
     def move_one(self,key):
         r=self.current
         if self.busy or not r or r['kind'] not in ('exact','visual','crop'): return
@@ -253,21 +288,81 @@ class App(DashboardUI, tk.Tk):
         if not p.is_dir(): messagebox.showinfo(tr('Quarantena'),tr('Non è ancora presente una cartella di quarantena.'));return
         try: open_directory(p)
         except OSError as e: messagebox.showerror(tr('Errore'),str(e))
+    def show_groups(self):
+        if self.busy or not self.db:return
+        c=dbopen(self.db)
+        try:groups=similarity_groups(c.execute('SELECT a,b,kind FROM pairs'))
+        finally:c.close()
+        w=tk.Toplevel(self);w.title(tr('Gruppi di foto'));w.geometry('850x560');frame=ttk.Frame(w,padding=12);frame.pack(fill='both',expand=True)
+        self.label(frame,'Gruppi collegati da confronti: non tutte le foto sono necessariamente identiche.',wraplength=790).pack(anchor='w')
+        self.label(frame,'Visualizzazione limitata ai primi 250 gruppi. Nessuno spostamento da questa schermata.').pack(anchor='w')
+        tree=ttk.Treeview(frame,columns=('count',),show='tree headings');tree.heading('#0',text=tr('Gruppo / percorso'));tree.heading('count',text=tr('Foto'));tree.column('count',width=70,stretch=False);tree.column('#0',width=690)
+        scroll=ttk.Scrollbar(frame,orient='vertical',command=tree.yview);tree.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');tree.pack(fill='both',expand=True)
+        for i,group in enumerate(groups[:250],1):
+            parent=tree.insert('','end',text=f'{tr("Gruppo")} {i}',values=(len(group),))
+            for path in group[:200]:tree.insert(parent,'end',text=path)
+            if len(group)>200:tree.insert(parent,'end',text=tr('Altri file non mostrati.'))
+        w.bind('<Escape>',lambda e:w.destroy())
     def report(self):
         if self.busy or not self.db:return
-        p=filedialog.asksaveasfilename(title=tr('Esporta report'),defaultextension='.csv',initialfile='FotoSfoltimento_report.csv',filetypes=[('CSV','*.csv')]);
+        p=filedialog.asksaveasfilename(title=tr('Esporta report'),defaultextension='.pdf',initialfile='FotoSfoltimento_report.pdf',filetypes=[('PDF','*.pdf'),('CSV','*.csv')]);
         if not p:return
-        try:
-            c=dbopen(self.db)
-            try: export_report(c,p)
-            finally: c.close()
-            messagebox.showinfo(tr('Report esportato'),p)
-        except Exception as e: messagebox.showerror(tr('Errore'),tr(str(e)))
+        db=self.db
+        def work():
+            c=dbopen(db)
+            try:
+                if Path(p).suffix.casefold()=='.pdf':export_pdf(c,p)
+                elif Path(p).suffix.casefold()=='.csv':
+                    if Path(p).exists():raise FileExistsError(p)
+                    export_report(c,p)
+                else:raise ValueError(tr('Formato non supportato.'))
+            finally:c.close()
+            return tr('Report esportato')+'\n'+p
+        self.run('report',work)
+
+    def check_updates(self):
+        if self.busy:return
+        if not messagebox.askyesno(tr('Verifica aggiornamenti…'),tr('Contattare GitHub per verificare l’ultima release stabile? Nessun file verrà scaricato o installato.')):return
+        from update_check import check_release
+        def work():
+            r=check_release('FotoSfoltimento',APP_VERSION)
+            return tr('Nuova versione stabile disponibile.' if r['newer'] else 'Nessuna versione stabile più recente.')+'\n'+r['latest']+'\n'+r['url']
+        self.run('update',work)
+    def show_guide(self):
+        if self.busy:return
+        w=tk.Toplevel(self);w.title(tr('Guida (F1)'));w.geometry('700x485')
+        text=tk.Text(w,wrap='word',padx=12,pady=12,bg=self.colors['card'],fg=self.colors['text']);text.pack(fill='both',expand=True)
+        for line in ('Scegli una cartella, quindi avvia la scansione.','Puoi aggiungere più archivi: scansione in sequenza, confronti separati per archivio.','I duplicati esatti sono verificati con SHA-256. Le similitudini, i ritagli e la qualità sono suggerimenti da controllare.','Il confronto scorrevole e lo zoom permettono di esaminare le due foto.','La quarantena richiede conferma ed è reversibile. Nessuna eliminazione definitiva.','I report PDF e CSV restano sul PC. La verifica degli aggiornamenti è facoltativa e non installa nulla.','Scorciatoie: Ctrl+O (cartella), Ctrl+A (risultati), F5 (aggiorna), F1 (guida).'):
+            text.insert('end',tr(line)+'\n\n')
+        text.configure(state='disabled');w.bind('<Escape>',lambda e:w.destroy())
+    def show_diagnostics(self):
+        if self.busy:return
+        def work():
+            import tempfile, sqlite3, PIL
+            from photo_tools import measure_quality,comparison_image
+            with tempfile.TemporaryDirectory() as d:
+                c=dbopen(Path(d)/'diagnostic.sqlite3')
+                try:assert c.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+                finally:c.close()
+                a=Image.new('RGB',(64,64),'white');b=Image.new('RGB',(64,64),'black')
+                assert 'bright' in measure_quality(a)['flags'] and 'dark' in measure_quality(b)['flags']
+                assert comparison_image(a,b,.5,1,(64,64)).size==(64,64)
+            return f'Python {sys.version.split()[0]}\nPillow {PIL.__version__}\nSQLite {sqlite3.sqlite_version}\n'+tr('Controlli sintetici locali riusciti. Nessun file personale analizzato.')
+        self.run('diagnostic',work)
+
     def close(self):
         if self.busy:
             if self.work_type!='scan': messagebox.showinfo(tr('Attendere'),tr('Attendi il completamento dello spostamento o ripristino.'));return
             if messagebox.askyesno(tr('Esci'),tr('Interrompere la scansione? I dati analizzati saranno conservati.')): self.closing=True; self.halt()
         else:self.destroy()
+    def destroy(self):
+        for attr in ('theme_timer','poll_timer','_preview_timer','_search_timer'):
+            timer=getattr(self,attr,None)
+            if timer:
+                try:self.after_cancel(timer)
+                except tk.TclError:pass
+                setattr(self,attr,None)
+        super().destroy()
 
 def main():
     if len(sys.argv)==3 and sys.argv[1]=='--self-test':
