@@ -4,7 +4,7 @@ from pathlib import Path
 from uninstall_manifest import generate
 
 ROOT=Path(__file__).resolve().parents[1]
-NAME='FotoSfoltimento_3.1.0-dev_Windows_x64'
+NAME='FotoSfoltimento_3.1.0-rc.1_Windows_x64'
 NSIS_URL='https://downloads.sourceforge.net/project/nsis/NSIS%203/3.11/nsis-3.11.zip'
 NSIS_SHA='c7d27f780ddb6cffb4730138cd1591e841f4b7edb155856901cdf5f214394fa1'
 
@@ -18,7 +18,7 @@ def pe(p):
     b=p.read_bytes()
     off=struct.unpack_from('<I',b,0x3c)[0]
     assert b[:2]==b'MZ' and b[off:off+4]==b'PE\0\0'
-    assert '3.1.0-dev'.encode('utf-16le') in b
+    assert '3.1.0-rc.1'.encode('utf-16le') in b
 def main():
     if os.name!='nt':raise SystemExit('Windows required')
     run([sys.executable,'build_windows.py'])
@@ -64,7 +64,7 @@ def main():
         assert preserve.read_text(encoding='utf-8')=='keep' and not (installed/'FotoSfoltimento.exe').exists()
     report='\n'.join(f'{digest(p)}  {p.name}' for p in (setup,portable))
     print(f'Portable and installed payload: {len(expected)} verified files. Frozen GUI, install/uninstall and preservation passed.\n{report}',flush=True)
-    (ROOT/'release'/'SHA256-dev.txt').write_text(report+'\n',encoding='utf-8')
+    (ROOT/'release'/'SHA256-rc.txt').write_text(report+'\n',encoding='utf-8')
     if os.environ.get('GITHUB_STEP_SUMMARY'):
-        with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:f.write('## Development build verified (no upload)\n\n```text\n'+report+'\n```\n')
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:f.write('## Release candidate build verified (not published)\n\n```text\n'+report+'\n```\n')
 if __name__=='__main__':main()
