@@ -12,7 +12,7 @@ jobs:
   development-build:
     if: github.event.repository.private == false && github.ref == 'refs/heads/develop/3.1.0-dashboard'
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -22,8 +22,55 @@ jobs:
           python-version: '3.12'
           architecture: x64
       - run: python -m pip install -r requirements-build.txt
-      - name: Compile and validate; do not upload
+      - name: Compile and validate unsigned development packages
         env:
           PYTHONUTF8: "1"
           PYTHONIOENCODING: utf-8
         run: python windows/build_dev.py
+      - name: Retain verified installer temporarily
+        if: ${{ success() && github.event_name == 'push' && github.event.head_commit.message == 'ci: prepare one-time Windows trial downloads' }}
+        id: setup
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: release/FotoSfoltimento_3.1.0-dev_Windows_x64_Setup_unsigned.exe
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+      - name: Retain verified portable temporarily
+        if: ${{ success() && github.event_name == 'push' && github.event.head_commit.message == 'ci: prepare one-time Windows trial downloads' }}
+        id: portable
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: release/FotoSfoltimento_3.1.0-dev_Windows_x64_Portable_unsigned.zip
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+      - name: Verify upload digests and record trial download links
+        if: ${{ success() && github.event_name == 'push' && github.event.head_commit.message == 'ci: prepare one-time Windows trial downloads' }}
+        shell: pwsh
+        env:
+          SETUP_DIGEST: ${{ steps.setup.outputs.artifact-digest }}
+          PORTABLE_DIGEST: ${{ steps.portable.outputs.artifact-digest }}
+          SETUP_URL: ${{ steps.setup.outputs.artifact-url }}
+          PORTABLE_URL: ${{ steps.portable.outputs.artifact-url }}
+          OUTPUT_PATH: release
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Join-Path $env:OUTPUT_PATH 'FotoSfoltimento_3.1.0-dev_Windows_x64_Setup_unsigned.exe'
+          $portable = Join-Path $env:OUTPUT_PATH 'FotoSfoltimento_3.1.0-dev_Windows_x64_Portable_unsigned.zip'
+          $setupHash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+          $portableHash = (Get-FileHash -LiteralPath $portable -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($setupHash -ne ($env:SETUP_DIGEST -replace '^sha256:', '').ToLowerInvariant()) { throw 'Installer upload digest mismatch' }
+          if ($portableHash -ne ($env:PORTABLE_DIGEST -replace '^sha256:', '').ToLowerInvariant()) { throw 'Portable upload digest mismatch' }
+          if (-not $env:SETUP_URL -or -not $env:PORTABLE_URL) { throw 'Missing download URLs' }
+          $lines = @(
+            '## Temporary unsigned trial downloads (7 days; GitHub login required)'
+            "Installer: $env:SETUP_URL"
+            "SHA256: $setupHash"
+            "Portable: $env:PORTABLE_URL"
+            "SHA256: $portableHash"
+            "Source: https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_SHA"
+            'For personal Windows testing, not an official release.'
+          )
+          $lines | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          $lines | Write-Output
