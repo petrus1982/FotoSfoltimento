@@ -78,7 +78,7 @@ def dbopen(path):
     return c
 
 def cache_path(root,base):
-    key=hashlib.sha256(os.path.normcase(str(root)).encode()).hexdigest()[:24]
+    key=hashlib.sha256(os.path.normcase(str(Path(root).resolve())).encode()).hexdigest()[:24]
     return Path(base)/f'{key}.sqlite3'
 
 def walk(root,onerror):
@@ -166,6 +166,7 @@ def build_pairs(c,check,progress,threshold,crops):
     c.commit(); progress('Confronto visivo',total,total,'Confronto completato')
 
 def scan(root,db,check,progress,threshold=5,crops=True,force=False):
+    root=Path(root).resolve(strict=True)
     c=dbopen(db); warnings=[]; seen=int(datetime.now().timestamp()*1e6)
     try:
         c.execute("INSERT OR REPLACE INTO meta VALUES('complete','0')"); c.commit()
