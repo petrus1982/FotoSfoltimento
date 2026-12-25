@@ -18,7 +18,7 @@ def capture(app,path):
 
 def main(out):
     out.mkdir(parents=True,exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="FotoSfoltimento-demo-") as directory:
+    with tempfile.TemporaryDirectory(prefix="FS-demo-",dir=os.environ.get("RUNNER_TEMP")) as directory:
         root=Path(directory);os.environ["LOCALAPPDATA"]=str(root)
         import FotoSfoltimento as fs
         from motore import scan,cache_path
@@ -37,11 +37,12 @@ def main(out):
             app=fs.App()
             try:
                 app.update();app.set_root(photos);app.navigate("results");app.update()
+                app.panes.sashpos(0,max(150,app.panes.winfo_height()-105));app.update()
                 items=app.tree.get_children()
                 if not items:raise RuntimeError("No demo comparison")
                 app.tree.selection_set(items[0]);app.tree.focus(items[0]);app.selected();app.update()
                 if not all(im is not None for im in app.preview_images):raise RuntimeError("Demo previews missing")
                 for theme in ("light","dark"):
-                    app.apply_theme(theme);capture(app,out/f"FotoSfoltimento_{lang}_{theme}.png")
+                    app.apply_theme(theme);app.update();app.panes.sashpos(0,max(150,app.panes.winfo_height()-105));app.update();app.render_previews();capture(app,out/f"FotoSfoltimento_{lang}_{theme}.png")
             finally:app.destroy()
 if __name__=="__main__":main(Path(sys.argv[1]).resolve())
