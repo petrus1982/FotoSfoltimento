@@ -1,0 +1,11 @@
+# Windows x64, CPython 3.12.10. Exact versions from tested preview run 51805617836.
+Pillow==13.0.0
+reportlab==4.5.1
+charset-normalizer==3.5.3
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.11
+altgraph==0.17.5
+packaging==26.4
+pefile==2024.8.26
+pywin32-ctypes==0.2.3
+setuptools==84.2.1
