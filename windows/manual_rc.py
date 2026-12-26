@@ -1,4 +1,4 @@
-"""Generate the actual bilingual RC guide from the bundled plain-text help."""
+"""Generate the actual bilingual guide from the bundled plain-text help."""
 from pathlib import Path
 from xml.sax.saxutils import escape
 from reportlab.lib import colors
@@ -24,7 +24,7 @@ def generate(root, output):
     def footer(canvas,doc):
         canvas.setStrokeColor(colors.HexColor('#b9c9d1'));canvas.line(18*mm,17*mm,192*mm,17*mm)
         canvas.setFillColor(colors.HexColor('#47596b'));canvas.setFont('Helvetica',9)
-        canvas.drawString(18*mm,12*mm,'FotoSfoltimento 3.1.0 RC 1  |  Pietro Morena')
+        canvas.drawString(18*mm,12*mm,'FotoSfoltimento 3.1.0  |  Pietro Morena')
         canvas.drawRightString(192*mm,12*mm,str(doc.page))
-    doc=SimpleDocTemplate(str(output),pagesize=A4,leftMargin=18*mm,rightMargin=18*mm,topMargin=17*mm,bottomMargin=24*mm,title='FotoSfoltimento 3.1.0 RC 1 - Guida / User guide',author='Pietro Morena')
+    doc=SimpleDocTemplate(str(output),pagesize=A4,leftMargin=18*mm,rightMargin=18*mm,topMargin=17*mm,bottomMargin=24*mm,title='FotoSfoltimento 3.1.0 - Guida / User guide',author='Pietro Morena')
     doc.build(story,onFirstPage=footer,onLaterPages=footer)
