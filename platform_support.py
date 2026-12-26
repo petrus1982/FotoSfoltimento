@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-APP_VERSION = "3.1.0-rc.1"
+APP_VERSION = "3.1.0"
 
 
 def data_directory(platform=None, env=None, home=None):
@@ -13,7 +13,7 @@ def data_directory(platform=None, env=None, home=None):
     home = Path.home() if home is None else Path(home)
     if platform != "win32":
         raise OSError("FotoSfoltimento requires Windows.")
-    return Path(env.get("LOCALAPPDATA") or home / "AppData" / "Local") / "FotoSfoltimento-dev"
+    return Path(env.get("LOCALAPPDATA") or home / "AppData" / "Local") / "FotoSfoltimento"
 
 
 def open_directory(path):
