@@ -1,6 +1,7 @@
 """Synthetic old schema and stable user data, never personal photos."""
 import hashlib,json,os,sqlite3,tempfile,unittest
 from pathlib import Path
+from contextlib import closing
 from unittest.mock import patch
 from motore import dbopen, cache_path, restore, walk, QUAR, QUAR_DIRS
 from platform_support import data_directory
@@ -18,13 +19,14 @@ class StableUpgradeTest(unittest.TestCase):
             saved.parent.mkdir(parents=True);saved.write_bytes(b"synthetic old photo")
             dev=root/"FotoSfoltimento_Quarantena_dev"/"preview.jpg";dev.parent.mkdir();dev.write_bytes(b"preview-only")
             digest=hashlib.sha256(saved.read_bytes()).hexdigest()
-            with sqlite3.connect(old) as c:
+            with closing(sqlite3.connect(old)) as c:
                 c.executescript("""CREATE TABLE files(path TEXT PRIMARY KEY, size INTEGER, mtime INTEGER, sha TEXT, w INTEGER, h INTEGER, fmt TEXT, features TEXT, note TEXT, seen INTEGER, version INTEGER);
                 CREATE TABLE pairs(a TEXT,b TEXT,kind TEXT,d INTEGER,details TEXT,PRIMARY KEY(a,b,kind));
                 CREATE TABLE moves(id TEXT PRIMARY KEY,source TEXT,dest TEXT,sha TEXT,status TEXT,at TEXT,reason TEXT);
                 CREATE TABLE meta(k TEXT PRIMARY KEY,v TEXT);""")
                 c.execute("INSERT INTO moves VALUES(?,?,?,?,?,?,?)",("oldmove",str(original),str(saved),digest,"moved","2026-12-24","exact"))
                 c.execute("INSERT INTO meta VALUES('legacy','keep')")
+                c.commit()
             self.assertEqual(QUAR,"FotoSfoltimento_Quarantena")
             self.assertEqual(list(walk(root,lambda e:None)),[])
             c=dbopen(old)
