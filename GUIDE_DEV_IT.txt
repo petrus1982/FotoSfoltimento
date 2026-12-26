@@ -1,5 +1,5 @@
-FotoSfoltimento 3.1.0 — Guida definitiva non pubblicata
-Versione non pubblicata. La stabile 3.0.0 rimane invariata.
+FotoSfoltimento 3.1.0 — Guida versione stabile
+Versione stabile pubblicata il 26 dicembre 2026. La precedente 3.0.0 rimane disponibile.
 
 1. PRIMA SCANSIONE
 Scegli una cartella con Ctrl+O o trascina cartelle e immagini nella finestra. Per le immagini conferma l’aggiunta delle cartelle di origine. La scansione parte solo con il comando Avvia. La scansione è in sola lettura rispetto alle fotografie.

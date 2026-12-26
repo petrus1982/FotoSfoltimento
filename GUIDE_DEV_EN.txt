@@ -1,5 +1,5 @@
-FotoSfoltimento 3.1.0 — Unpublished final-version guide
-Unpublished version. Stable 3.0.0 remains unchanged.
+FotoSfoltimento 3.1.0 — Stable release guide
+Stable release published on 26 December 2026. The prior 3.0.0 remains available.
 
 1. FIRST SCAN
 Choose a folder with Ctrl+O or drop folders and photographs into the window. For photographs, confirm adding their parent folders. Scanning starts only when you choose Start. Scanning is read-only with respect to the photographs.

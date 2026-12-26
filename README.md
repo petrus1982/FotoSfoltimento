@@ -1,10 +1,16 @@
 # FotoSfoltimento
 
-> **3.1.0 — preparazione definitiva non pubblicata / Unpublished final-version preparation.** See [RC_NOTES.md](RC_NOTES.md), GUIDE_DEV_IT.txt and GUIDE_DEV_EN.txt. This build uses stable identity and preserves preview data separately. Public download links below remain for 3.0.0.
-> **FotoSfoltimento 3.0.0 — Windows 11 x64:** nuova dashboard professionale, temi chiaro/scuro, italiano/inglese. La beta è stata collaudata personalmente dall’autore con esito positivo. / New professional dashboard, light/dark themes, Italian/English. The author successfully tested the beta on Windows 11. See / Vedi [DASHBOARD_3.0.md](DASHBOARD_3.0.md).
+> **FotoSfoltimento 3.1.0 — versione stabile / stable release.** Dashboard, zoom sincronizzato, confronto a separatore e archivi multipli. Collaudo dell'autore sulle due build definitive, 46 test automatizzati superati e 28 file verificati. Unsigned / non firmata.
+
+[Setup](https://github.com/petrus1982/FotoSfoltimento/releases/download/v3.1.0/FotoSfoltimento_3.1.0_Windows_x64_Setup_unsigned.exe) · [Portable](https://github.com/petrus1982/FotoSfoltimento/releases/download/v3.1.0/FotoSfoltimento_3.1.0_Windows_x64_Portable_unsigned.zip) · [SHA-256](https://github.com/petrus1982/FotoSfoltimento/releases/download/v3.1.0/SHA256.txt) · [Sorgenti e kit / Source and kit](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.1.0) · [Build verificata](https://github.com/petrus1982/FotoSfoltimento/actions/runs/51926264791)
+> Le versioni precedenti rimangono disponibili nello storico / Previous releases remain available.
 
 
 ![FotoSfoltimento logo](assets/logo.png)
+
+![Dashboard 3.1.0 light](https://petrus1982.github.io/assets/fotosfoltimento-3.1.0-it-light.png)
+
+![Dashboard 3.1.0 dark](https://petrus1982.github.io/assets/fotosfoltimento-3.1.0-it-dark.png)
 
 **Pietro Morena • 2026 • MIT • Italiano / English**
 
@@ -20,7 +26,7 @@ Private photo duplicate finder for Windows 11 x64 / Ricerca privata dei duplicat
 
 | Piattaforma / Platform | Versione / Release | Download |
 |---|---|---|
-| Windows 11 x64 | 3.0.0 — stable | [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.0.0) |
+| Windows 11 x64 | 3.1.0 — stable | [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.1.0) |
 
 **Distribuzione attiva solo Windows 11 x64.** / **Active distribution for Windows 11 x64 only.**
 
@@ -30,7 +36,7 @@ FotoSfoltimento individua copie esatte (SHA-256), potenziali somiglianze, versio
 
 ### Avvio
 
-- **Utenti finali:** scaricare la [release 3.0.0 Windows x64](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.0.0), estrarre lo ZIP e avviare `FotoSfoltimento.exe`. Python non è necessario. L’autore Pietro Morena ha collaudato personalmente la beta 3.0.0-beta.1 su Windows 11 con esito positivo. La firma digitale è in attesa di approvazione.
+- **Utenti finali:** scaricare la [release stabile 3.1.0](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.1.0): setup o portable. Estrarre l'intero ZIP portable. Entrambi i pacchetti sono stati collaudati dall'autore. Non sono ancora firmati digitalmente.
 - **Avvio dai sorgenti:** installare Python 3.10+ con Tcl/Tk; estrarre il progetto ed eseguire `Avvia_FotoSfoltimento.bat`. Internet è richiesto solo per scaricare le dipendenze.
 - **Compilazione:** con Python 3.12 x64 su Windows 11, eseguire `Compila_Windows_x64.bat`. Il programma crea e verifica un eseguibile autonomo nella cartella `release`. In alternativa usare GitHub Actions (vedere sotto).
 
@@ -46,7 +52,7 @@ FotoSfoltimento finds exact copies (SHA-256), potential visual matches, resized 
 
 ### Getting started
 
-- **End users:** download the [Windows x64 release 3.0.0](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.0.0), extract its ZIP and run `FotoSfoltimento.exe`. Python is not required. The author, Pietro Morena, successfully tested 3.0.0-beta.1 on Windows 11. Digital signing is pending.
+- **End users:** download [stable release 3.1.0](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.1.0): installer or portable. Extract the entire portable ZIP. Both packages were successfully tested by the author. They are unsigned.
 - **Run from source:** install Python 3.10+ with Tcl/Tk, extract the project and run `Avvia_FotoSfoltimento.bat`. The first run downloads required libraries.
 - **Build:** using Python 3.12 x64 on Windows 11, double-click `Compila_Windows_x64.bat`. The build script creates and verifies the standalone distribution in `release`. Alternatively, use GitHub Actions.
 
@@ -68,6 +74,9 @@ Cerchiamo utenti Windows 11 x64 che vogliano provare la versione stabile e, quan
 - [Contribuire / Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Regole della comunità / Community guidelines](CODE_OF_CONDUCT.md)
 
 ## Documentation / Documentazione
+
+- [Guida 3.1.0 italiana](GUIDE_DEV_IT.txt) · [English 3.1.0 guide](GUIDE_DEV_EN.txt)
+- [Kit di collaudo / QA kit](https://github.com/petrus1982/FotoSfoltimento/releases/download/v3.1.0/FotoSfoltimento_Stable_Preparation_Kit.zip)
 
 - [Guida dashboard 3.0 / Dashboard 3.0 guide (IT/EN)](DASHBOARD_3.0.md)
 - [Manuale utente delle versioni precedenti / Earlier-version user guide (PDF)](Manuale_User_Guide.pdf)
