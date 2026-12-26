@@ -1,10 +1,10 @@
-"""Compile and check unsigned development packages on disposable Windows CI."""
+"""Compile and check unsigned final-version packages on disposable Windows CI."""
 import hashlib,json,os,shutil,struct,subprocess,sys,tempfile,urllib.request,zipfile
 from pathlib import Path
 from uninstall_manifest import generate
 
 ROOT=Path(__file__).resolve().parents[1]
-NAME='FotoSfoltimento_3.1.0-rc.1_Windows_x64'
+NAME='FotoSfoltimento_3.1.0_Windows_x64'
 NSIS_URL='https://downloads.sourceforge.net/project/nsis/NSIS%203/3.11/nsis-3.11.zip'
 NSIS_SHA='c7d27f780ddb6cffb4730138cd1591e841f4b7edb155856901cdf5f214394fa1'
 
@@ -18,7 +18,7 @@ def pe(p):
     b=p.read_bytes()
     off=struct.unpack_from('<I',b,0x3c)[0]
     assert b[:2]==b'MZ' and b[off:off+4]==b'PE\0\0'
-    assert '3.1.0-rc.1'.encode('utf-16le') in b
+    assert '3.1.0'.encode('utf-16le') in b
 def main():
     if os.name!='nt':raise SystemExit('Windows required')
     run([sys.executable,'build_windows.py'])
@@ -56,15 +56,29 @@ def main():
         installed=work/'installed';run([setup,'/S','/D='+str(installed)])
         actual=manifest(installed)
         assert all(actual.get(k)==v for k,v in expected.items())
-        assert set(actual)-set(expected)=={'FotoSfoltimento-dev.install-marker','Uninstall.exe'}
+        assert set(actual)-set(expected)=={'FotoSfoltimento.install-marker','Uninstall.exe'}
         preserve=installed/'user-preserved.txt';preserve.write_text('keep',encoding='utf-8')
         run([installed/'FotoSfoltimento.exe','--self-test',work/'installed-self-test.json'])
         assert json.loads((work/'installed-self-test.json').read_text(encoding='utf-8'))['passed']
+        # Reinstall using the stable marker/identity; retain unknown files and user data.
+        stable_data=work/'localappdata'/'FotoSfoltimento';stable_data.mkdir(parents=True)
+        prefs=stable_data/'preferenze.json';prefs.write_text('{"language":"en","theme":"dark","custom":"keep"}',encoding='utf-8')
+        preview=stable_data.with_name('FotoSfoltimento-dev');preview.mkdir();preview_file=preview/'preferenze.json';preview_file.write_text('{"language":"it"}',encoding='utf-8')
+        old_env=os.environ.get('LOCALAPPDATA')
+        try:
+            os.environ['LOCALAPPDATA']=str(stable_data.parent)
+            run([setup,'/S','/D='+str(installed)])
+            assert preserve.read_text(encoding='utf-8')=='keep'
+            assert json.loads(prefs.read_text(encoding='utf-8'))=={'language':'en','theme':'dark','custom':'keep'}
+            assert json.loads(preview_file.read_text(encoding='utf-8'))=={'language':'it'}
+        finally:
+            if old_env is None:os.environ.pop('LOCALAPPDATA',None)
+            else:os.environ['LOCALAPPDATA']=old_env
         run([installed/'Uninstall.exe','/S','_?='+str(installed)])
         assert preserve.read_text(encoding='utf-8')=='keep' and not (installed/'FotoSfoltimento.exe').exists()
     report='\n'.join(f'{digest(p)}  {p.name}' for p in (setup,portable))
     print(f'Portable and installed payload: {len(expected)} verified files. Frozen GUI, install/uninstall and preservation passed.\n{report}',flush=True)
     (ROOT/'release'/'SHA256-rc.txt').write_text(report+'\n',encoding='utf-8')
     if os.environ.get('GITHUB_STEP_SUMMARY'):
-        with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:f.write('## Release candidate build verified (not published)\n\n```text\n'+report+'\n```\n')
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:f.write('## Final-version build verified (not published)\n\n```text\n'+report+'\n```\n')
 if __name__=='__main__':main()
