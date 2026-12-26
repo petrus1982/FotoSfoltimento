@@ -1,6 +1,6 @@
 # FotoSfoltimento
 
-> **3.1.0 RC 1 — candidata non pubblicata / Unpublished release candidate.** See [RC_NOTES.md](RC_NOTES.md), GUIDE_DEV_IT.txt and GUIDE_DEV_EN.txt. This candidate uses the preview identity and does not replace stable 3.0.0. The downloads below are for the existing stable release.
+> **3.1.0 — preparazione definitiva non pubblicata / Unpublished final-version preparation.** See [RC_NOTES.md](RC_NOTES.md), GUIDE_DEV_IT.txt and GUIDE_DEV_EN.txt. This build uses stable identity and preserves preview data separately. Public download links below remain for 3.0.0.
 > **FotoSfoltimento 3.0.0 — Windows 11 x64:** nuova dashboard professionale, temi chiaro/scuro, italiano/inglese. La beta è stata collaudata personalmente dall’autore con esito positivo. / New professional dashboard, light/dark themes, Italian/English. The author successfully tested the beta on Windows 11. See / Vedi [DASHBOARD_3.0.md](DASHBOARD_3.0.md).
 
 
