@@ -8,10 +8,10 @@ from platform_support import data_directory, open_directory
 
 class PlatformSupportTest(unittest.TestCase):
     def test_windows_existing_directory(self):
-        self.assertEqual(data_directory("win32", {"LOCALAPPDATA": "/user/local"}, "/home"), Path("/user/local/FotoSfoltimento-dev"))
+        self.assertEqual(data_directory("win32", {"LOCALAPPDATA": "/user/local"}, "/home"), Path("/user/local/FotoSfoltimento"))
 
     def test_windows_default_directory(self):
-        self.assertEqual(data_directory("win32", {}, "/home"), Path("/home/AppData/Local/FotoSfoltimento-dev"))
+        self.assertEqual(data_directory("win32", {}, "/home"), Path("/home/AppData/Local/FotoSfoltimento"))
 
     def test_windows_open(self):
         with tempfile.TemporaryDirectory() as tmp:
