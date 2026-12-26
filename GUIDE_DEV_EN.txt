@@ -1,4 +1,4 @@
-FotoSfoltimento 3.1.0-rc.1 — Release candidate guide
+FotoSfoltimento 3.1.0 — Unpublished final-version guide
 Unpublished version. Stable 3.0.0 remains unchanged.
 
 1. FIRST SCAN
@@ -11,7 +11,7 @@ Exact duplicates share a SHA-256 digest; visual similarities, crops and quality 
 Add distinct (non-nested) folders with Ctrl+Shift+O; run Scan all archives. Compare archives… exports a CSV of identical groups across fully scanned archives. Hashes are rechecked; changed or missing files are excluded. No photographs are moved between archives.
 
 4. QUARANTINE AND RESTORE
-Explicitly select photographs to move, read the summary, then confirm. The development quarantine is separate from the stable version. Open Quarantine, select and confirm to restore; existing photographs are not overwritten. Do not manually remove the database or quarantine if you want to restore. Keep a separate backup.
+Explicitly select photographs to move, read the summary, then confirm. The final version uses the stable 3.0.0 quarantine. Keep preview profiles and quarantines separate; restore RC moves using that RC. Open Quarantine, select and confirm to restore; existing photographs are not overwritten. Do not manually remove the database or quarantine if you want to restore. Keep a separate backup.
 
 5. REPORTS, PRIVACY AND UPDATES
 Export PDF/CSV to your chosen folder; reports include local paths, so review before sharing. Nothing is uploaded automatically. Only the manual update check contacts GitHub and installs nothing.
@@ -20,4 +20,4 @@ Export PDF/CSV to your chosen folder; reports include local paths, so review bef
 In Settings choose Italian/English and Interface scale 100–200% (effective on restart, limited by available screen space). Choose Light, Dark or System. Settings scroll vertically. Ctrl+L finds files, Ctrl+A selects results, Ctrl+PageUp/PageDown changes pages, F6/Shift+F6 switches panes, F5 refreshes and F1 opens this guide.
 
 7. WINDOWS 11 ACCEPTANCE TEST
-Use disposable copies, not personal albums. Check both languages and themes, scanning, archive comparison, reports, quarantine and restore; verify original hashes. Development packages are unsigned: verify origin and SHA-256, never bypass security restrictions. Do not overwrite the stable installation. Uninstall only the development version and check that user files remain available.
+Use disposable copies, not personal albums. Check both languages and themes, scanning, archive comparison, reports, quarantine and restore; verify original hashes. Final-version packages are unsigned: verify origin and SHA-256, never bypass security restrictions. Close all instances and back up preferences, cache and quarantines before upgrading. Check that upgrade and uninstall preserve user data. Preview data remain isolated.
