@@ -11,8 +11,8 @@ from photo_tools import measure_quality, recommendation_key
 
 VERSION=3
 EXT={'.jpg','.jpeg','.png','.webp','.bmp','.gif','.tif','.tiff','.ico','.avif','.heic','.heif','.dng','.cr2','.cr3','.nef','.arw','.raf','.rw2'}
-QUAR='FotoSfoltimento_Quarantena_dev'
-QUAR_DIRS={QUAR.casefold(),'fotosfoltimento_quarantena'}
+QUAR='FotoSfoltimento_Quarantena'
+QUAR_DIRS={QUAR.casefold(),'fotosfoltimento_quarantena_dev'}
 CROP_FRACTIONS=(.9,.8,.7,.6)
 KINDS={'exact':'Identico (SHA-256)','visual':'Somiglianza visiva','crop':'Possibile ritaglio','error':'Non leggibile','quality':'Qualità fotografica'}
 try:
