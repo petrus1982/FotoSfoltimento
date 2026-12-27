@@ -1,5 +1,5 @@
 """Automated, genuine UI captures of the tagged Windows app; synthetic data only."""
-import ctypes, hashlib, json, os, sys, tempfile, time
+import ctypes, hashlib, json, os, sys, tempfile, time, threading
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageGrab
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -45,18 +45,25 @@ def main():
             number=len(dialogs)+1;dialogs.append({"title":str(title),"message":str(msg)})
             started=time.monotonic()
             def snap():
-                hwnd=u.FindWindowW("#32770",str(title))
+                hwnd=None
+                while time.monotonic()-started<10:
+                    hwnd=u.FindWindowW("#32770",str(title))
+                    if hwnd:break
+                    time.sleep(.1)
                 if not hwnd:
-                    if time.monotonic()-started>8:
-                        errors.append("Dialog not located: "+str(title));return
-                    app.after(80,snap);return
+                    print("Dialog not located: "+str(title),flush=True);os._exit(3)
+                time.sleep(.35)
                 try:
                     im=ImageGrab.grab(window=hwnd).convert("RGB")
                     if im.width<100 or im.height<80:raise RuntimeError("Small dialog")
                     im.save(out/f"dialog_{number:02d}.png")
                 except Exception as e:errors.append(str(e))
-                finally:u.PostMessageW(hwnd,0x111,button,0)
-            app.after(300,snap)
+                finally:
+                    u.PostMessageW(hwnd,0x111,button,0)
+                time.sleep(2)
+                if u.FindWindowW("#32770",str(title))==hwnd:
+                    print("Dialog failed to close: "+str(title),flush=True);os._exit(4)
+            worker=threading.Thread(target=snap,daemon=True);worker.start()
             return original(title,msg,*args,**kw)
         messagebox.askyesno=lambda title,msg,*a,**kw:wrapped(original_ask,6,title,msg,*a,**kw)
         messagebox.showinfo=lambda title,msg,*a,**kw:wrapped(original_info,1,title,msg,*a,**kw)
