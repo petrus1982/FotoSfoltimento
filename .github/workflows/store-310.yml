@@ -1,0 +1,65 @@
+name: FotoSfoltimento 3.1.0 — Store MSIX from verified release
+on:
+  push:
+    branches: ['store/3.1.0']
+    paths: ['.github/workflows/store-310.yml']
+permissions:
+  contents: read
+jobs:
+  store-msix:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Obtain exact author-tested portable package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/petrus1982/FotoSfoltimento/releases/download/v3.1.0/FotoSfoltimento_3.1.0_Windows_x64_Portable_unsigned.zip'
+          Invoke-WebRequest -Uri $url -OutFile verified.zip
+          $expected = '4d0534845c605f8ab9c7d0887761da8961acbca19ec8aa2055a9e5a74fb04ae9'
+          if ((Get-FileHash verified.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'Portable release SHA-256 mismatch' }
+          Expand-Archive -LiteralPath verified.zip -DestinationPath verified
+          $expectedExe = ((Get-Content verified/SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+          if ((Get-FileHash verified/FotoSfoltimento.exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expectedExe.ToLowerInvariant()) { throw 'Executable SHA-256 mismatch' }
+          Get-FileHash verified/FotoSfoltimento.exe -Algorithm SHA256
+      - name: Re-test the verified executable on Windows
+        shell: pwsh
+        run: |
+          python -c "import subprocess; subprocess.run(['verified/FotoSfoltimento.exe','--self-test','store-self-test.json'],check=True,timeout=180); subprocess.run(['verified/FotoSfoltimento.exe','--gui-test','store-gui-test.json'],check=True,timeout=180)"
+          if ($LASTEXITCODE -ne 0) { throw 'Frozen test failed' }
+          if (-not (Get-Content store-self-test.json -Raw | ConvertFrom-Json).passed) { throw 'Self-test failed' }
+          if (-not (Get-Content store-gui-test.json -Raw | ConvertFrom-Json).passed) { throw 'GUI test failed' }
+      - name: Build exact Store-identity MSIX and verify manifest and contents
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install --only-binary=:all: Pillow==13.0.0
+          if ($LASTEXITCODE -ne 0) { throw 'Pillow installation failed' }
+          python packaging/msix/build_msix.py --source verified --output candidate/FotoSfoltimento_3.1.0_Store_x64.msix --version 3.1.0.0 --identity 'Pietro1982.FotoSmaltimento' --publisher 'CN=7B823074-ADD7-483F-9AC1-705BFE77E11D' --publisher-display 'Pietro1982'
+          if ($LASTEXITCODE -ne 0) { throw 'MSIX build or unpack verification failed' }
+          Copy-Item store-self-test.json,store-gui-test.json candidate/
+          Get-Content candidate/FotoSfoltimento_3.1.0_Store_x64.msix.sha256
+          Get-Content candidate/FotoSfoltimento_3.1.0_Store_x64.msix.sha256 | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+      - name: Retain unsigned Store submission candidate only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: candidate/FotoSfoltimento_3.1.0_Store_x64.msix
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+      - name: Retain test results and checksums
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: FotoSfoltimento-3.1.0-Store-QA
+          path: |
+            candidate/*.json
+            candidate/*.sha256
+          retention-days: 7
+          if-no-files-found: error
