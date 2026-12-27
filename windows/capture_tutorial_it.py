@@ -39,6 +39,8 @@ def main():
         u=ctypes.windll.user32
         u.FindWindowW.argtypes=[ctypes.c_wchar_p,ctypes.c_wchar_p];u.FindWindowW.restype=ctypes.c_void_p
         u.PostMessageW.argtypes=[ctypes.c_void_p,ctypes.c_uint,ctypes.c_size_t,ctypes.c_ssize_t];u.PostMessageW.restype=ctypes.c_int
+        u.GetDlgItem.argtypes=[ctypes.c_void_p,ctypes.c_int];u.GetDlgItem.restype=ctypes.c_void_p
+        u.IsWindow.argtypes=[ctypes.c_void_p];u.IsWindow.restype=ctypes.c_int
         dialogs=[];errors=[]
         original_ask=messagebox.askyesno;original_info=messagebox.showinfo
         def wrapped(original, button, title, msg, *args, **kw):
@@ -59,9 +61,14 @@ def main():
                     im.save(out/f"dialog_{number:02d}.png")
                 except Exception as e:errors.append(str(e))
                 finally:
-                    u.PostMessageW(hwnd,0x111,button,0)
-                time.sleep(2)
-                if u.FindWindowW("#32770",str(title))==hwnd:
+                    ctrl=u.GetDlgItem(hwnd,button)
+                    if ctrl:u.PostMessageW(ctrl,0xF5,0,0)
+                    time.sleep(.5)
+                    if u.IsWindow(hwnd):u.PostMessageW(hwnd,0x111,button,ctrl or 0)
+                    time.sleep(.5)
+                    if button==1 and u.IsWindow(hwnd):u.PostMessageW(hwnd,0x10,0,0)
+                time.sleep(1)
+                if u.IsWindow(hwnd):
                     print("Dialog failed to close: "+str(title),flush=True);os._exit(4)
             worker=threading.Thread(target=snap,daemon=True);worker.start()
             return original(title,msg,*args,**kw)
