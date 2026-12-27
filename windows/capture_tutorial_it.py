@@ -34,7 +34,7 @@ def main():
         before={p.name:digest(p) for p in photos.glob("*.png")}
         fs.save_preferences({"language":"it","theme":"light"})
         app=fs.App();app.update()
-        app.maxsize(1920,1080);app.geometry('1440x900+0+0');app.update()
+        app.update()
         # Real native dialogs are captured as they are displayed, then acknowledged
         # through Windows messages. No product code is edited.
         u=ctypes.windll.user32
@@ -90,8 +90,9 @@ def main():
             app.tree.selection_set(items[0]);app.tree.focus(items[0]);app.selected();app.update()
             assert app.current["kind"]=="exact" and all(im is not None for im in app.preview_images)
             frame(app,"05_exact")
-            app.set_zoom(.25);app.update();frame(app,"06_zoom")
-            app.set_zoom(0);app.update();frame(app,"07_move_ready")
+            app.show_wipe();app.update()
+            popup=next(w for w in app.winfo_children() if isinstance(w,fs.tk.Toplevel))
+            frame(popup,"06_zoom");popup.destroy();app.update();frame(app,"07_move_ready")
             target=Path(app.current["b"]);assert target.is_file()
             app.right_btn.invoke()
             pump(app,lambda:not app.busy)
