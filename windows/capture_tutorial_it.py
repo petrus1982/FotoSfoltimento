@@ -34,6 +34,7 @@ def main():
         before={p.name:digest(p) for p in photos.glob("*.png")}
         fs.save_preferences({"language":"it","theme":"light"})
         app=fs.App();app.update()
+        app.maxsize(1920,1080);app.geometry('1440x900+0+0');app.update()
         # Real native dialogs are captured as they are displayed, then acknowledged
         # through Windows messages. No product code is edited.
         u=ctypes.windll.user32
@@ -84,7 +85,7 @@ def main():
             frame(app,"04_scan_done")
             app.nav_buttons["results"].invoke();app.update()
             app.filter.set("Duplicati esatti");app.filter_change();app.update()
-            app.panes.sashpos(0,max(150,app.panes.winfo_height()-140));app.update()
+            app.panes.sashpos(0,max(150,app.panes.winfo_height()-105));app.update()
             items=app.tree.get_children();assert len(items)>=2
             app.tree.selection_set(items[0]);app.tree.focus(items[0]);app.selected();app.update()
             assert app.current["kind"]=="exact" and all(im is not None for im in app.preview_images)
