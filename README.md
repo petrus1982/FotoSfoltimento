@@ -1,8 +1,8 @@
 # FotoSfoltimento
 
-> **FotoSfoltimento 3.1.0 — versione stabile / stable release.** Dashboard, zoom sincronizzato, confronto a separatore e archivi multipli. Collaudo dell'autore sulle due build definitive, 46 test automatizzati superati e 28 file verificati. Unsigned / non firmata.
+> **FotoSfoltimento 3.1.0 — versione stabile / stable release.** Dashboard, zoom sincronizzato, confronto a separatore e archivi multipli. Collaudo dell'autore sulle due build definitive, 46 test automatizzati superati e 28 file verificati. Direct-download packages unsigned / pacchetti scaricabili direttamente non firmati.
 
-[Setup](https://github.com/petrus1982/FotoSfoltimento/releases/download/v3.1.0/FotoSfoltimento_3.1.0_Windows_x64_Setup_unsigned.exe) · [Portable](https://github.com/petrus1982/FotoSfoltimento/releases/download/v3.1.0/FotoSfoltimento_3.1.0_Windows_x64_Portable_unsigned.zip) · [SHA-256](https://github.com/petrus1982/FotoSfoltimento/releases/download/v3.1.0/SHA256.txt) · [Sorgenti e kit / Source and kit](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.1.0) · [Build verificata](https://github.com/petrus1982/FotoSfoltimento/actions/runs/51926264791)
+[Microsoft Store (gratis / free)](https://apps.microsoft.com/detail/9MXSJF1LPR1R) · [Setup](https://github.com/petrus1982/FotoSfoltimento/releases/download/v3.1.0/FotoSfoltimento_3.1.0_Windows_x64_Setup_unsigned.exe) · [Portable](https://github.com/petrus1982/FotoSfoltimento/releases/download/v3.1.0/FotoSfoltimento_3.1.0_Windows_x64_Portable_unsigned.zip) · [SHA-256](https://github.com/petrus1982/FotoSfoltimento/releases/download/v3.1.0/SHA256.txt) · [Sorgenti e kit / Source and kit](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.1.0) · [Build verificata](https://github.com/petrus1982/FotoSfoltimento/actions/runs/51926264791)
 > Le versioni precedenti rimangono disponibili nello storico / Previous releases remain available.
 
 
@@ -28,7 +28,7 @@ Private photo duplicate finder for Windows 11 x64 / Ricerca privata dei duplicat
 
 | Piattaforma / Platform | Versione / Release | Download |
 |---|---|---|
-| Windows 11 x64 | 3.1.0 — stable | [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.1.0) |
+| Windows 11 x64 | 3.1.0 — stable | [Microsoft Store](https://apps.microsoft.com/detail/9MXSJF1LPR1R) · [Release](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.1.0) |
 
 **Distribuzione attiva solo Windows 11 x64.** / **Active distribution for Windows 11 x64 only.**
 
@@ -38,7 +38,7 @@ FotoSfoltimento individua copie esatte (SHA-256), potenziali somiglianze, versio
 
 ### Avvio
 
-- **Utenti finali:** scaricare la [release stabile 3.1.0](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.1.0): setup o portable. Estrarre l'intero ZIP portable. Entrambi i pacchetti sono stati collaudati dall'autore. Non sono ancora firmati digitalmente.
+- **Utenti finali:** installare gratuitamente dal [Microsoft Store](https://apps.microsoft.com/detail/9MXSJF1LPR1R) oppure scaricare la [release stabile 3.1.0](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.1.0): setup o portable. Estrarre l'intero ZIP portable. Entrambi i pacchetti sono stati collaudati dall'autore. Non sono ancora firmati digitalmente.
 - **Avvio dai sorgenti:** installare Python 3.10+ con Tcl/Tk; estrarre il progetto ed eseguire `Avvia_FotoSfoltimento.bat`. Internet è richiesto solo per scaricare le dipendenze.
 - **Compilazione:** con Python 3.12 x64 su Windows 11, eseguire `Compila_Windows_x64.bat`. Il programma crea e verifica un eseguibile autonomo nella cartella `release`. In alternativa usare GitHub Actions (vedere sotto).
 
@@ -54,7 +54,7 @@ FotoSfoltimento finds exact copies (SHA-256), potential visual matches, resized 
 
 ### Getting started
 
-- **End users:** download [stable release 3.1.0](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.1.0): installer or portable. Extract the entire portable ZIP. Both packages were successfully tested by the author. They are unsigned.
+- **End users:** install for free from the [Microsoft Store](https://apps.microsoft.com/detail/9MXSJF1LPR1R) or download [stable release 3.1.0](https://github.com/petrus1982/FotoSfoltimento/releases/tag/v3.1.0): installer or portable. Extract the entire portable ZIP. Both packages were successfully tested by the author. They are unsigned.
 - **Run from source:** install Python 3.10+ with Tcl/Tk, extract the project and run `Avvia_FotoSfoltimento.bat`. The first run downloads required libraries.
 - **Build:** using Python 3.12 x64 on Windows 11, double-click `Compila_Windows_x64.bat`. The build script creates and verifies the standalone distribution in `release`. Alternatively, use GitHub Actions.
 
